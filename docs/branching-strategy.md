@@ -41,16 +41,26 @@ Antes de integrar cambios en `dev`, tanto por push directo como por pull request
 
 ## Release a producción
 
-Una release se promueve integrando `dev` en `master` mediante merge controlado (`git merge --no-ff dev` o fast-forward) y `git push origin master`. Abrir un pull request de `dev` hacia `master` es opcional y se reserva para releases amplias donde convenga revisar el diff consolidado en GitHub.
+Una release se promueve avanzando `master` sobre `dev` mediante fast-forward (`git merge --ff-only dev`) y `git push origin master`. De este modo `master` apunta exactamente al mismo commit validado por `Quality` en `dev`, evita commits de merge redundantes y mantiene ambas ramas sincronizadas sin dejar `dev` desactualizada tras cada publicación. Abrir un pull request de `dev` hacia `master` es opcional y se reserva para releases amplias donde convenga revisar el diff consolidado en GitHub.
 
 1. Confirmar que las features incluidas están aceptadas y que el último commit de `dev` tiene el workflow `Quality` en verde en GitHub Actions.
 2. Repetir pruebas integradas contra PocketBase local.
 3. Ensayar migraciones y hooks contra una copia aislada y saneada de producción cuando corresponda.
 4. Crear el backup productivo y desplegar primero el backend si el cambio es compatible con el frontend vigente.
 5. Verificar health, permisos y endpoints del VPS.
-6. Fusionar `dev` en `master` (preferentemente con `git merge --no-ff dev` para conservar un hito legible de release) y publicar con `git push origin master`, o fusionar mediante pull request opcional.
+6. Promover `dev` a `master` por fast-forward y volver a `dev`:
+
+   ```powershell
+   git checkout master
+   git pull --ff-only origin master
+   git merge --ff-only dev
+   git push origin master
+   git checkout dev
+   ```
+
+   Si `git merge --ff-only dev` falla porque `master` recibió un hotfix todavía no reintegrado, primero incorporar `master` en `dev`, validar y recién entonces repetir la promoción.
 7. Esperar el deployment de Vercel y ejecutar la aceptación productiva.
-8. Crear un tag anotado para releases o baselines relevantes cuando corresponda.
+8. Crear un tag anotado (`git tag -a <version> -m "<resumen>"` y `git push origin <version>`) para marcar releases o baselines relevantes cuando corresponda.
 
 Ningún agente debe ejecutar merges ni `git push` hacia `master` por iniciativa propia; toda promoción a `master` requiere instrucción explícita del propietario del repositorio en el turno actual.
 
