@@ -13,6 +13,7 @@ import {
   getDocumentSnapshot,
 } from '../services/documentSnapshot.service';
 import { getStaffGradebookReview } from '../services/gradebookDataSource.service';
+import { classifyDocumentPreparation } from '../utils/documentReadiness';
 
 export default function BatchDocumentModal({
   cursoId,
@@ -20,26 +21,32 @@ export default function BatchDocumentModal({
   cursoNombre,
   onClose,
   onReview,
+  onOpenAsistenciasB4,
 }: {
   cursoId: string;
   periodoId: string;
   cursoNombre: string;
   onClose: () => void;
   onReview?: (inscripcionId: string) => void;
+  onOpenAsistenciasB4?: () => void;
 }) {
   const loadCourseReview = useCallback(
     async (signal: AbortSignal) => {
       const review = await getStaffGradebookReview(cursoId, periodoId, signal);
-      const items: BatchStudentReviewItem[] = review.boletines.map((item) => ({
-        inscripcionId: item.inscripcionId,
-        nombreCompleto: item.nombreCompleto,
-        documentalCompleta: item.preparacionDocumental?.completa !== false,
-        mensajesFaltantesDocumentales:
-          item.preparacionDocumental?.faltantes.map((issue) => issue.mensaje) || [],
-        elegiblePorVisado: Boolean(item.elegibilidadPdf?.elegiblePorVisados),
-        motivosVisado: item.elegibilidadPdf?.motivos || [],
-        visadoIndeterminado: !item.elegibilidadPdf,
-      }));
+      const items: BatchStudentReviewItem[] = review.boletines.map((item) => {
+        const readiness = classifyDocumentPreparation(item.preparacionDocumental);
+        return {
+          inscripcionId: item.inscripcionId,
+          nombreCompleto: item.nombreCompleto,
+          documentalCompleta: !readiness.hasDocumentIssues,
+          mensajesFaltantesDocumentales: readiness.documentIssues.map((issue) => issue.mensaje),
+          pendienteEtapa: readiness.hasPendingFinalAttendanceStage,
+          motivosPendienteEtapa: readiness.finalAttendanceIssues.map((issue) => issue.mensaje),
+          elegiblePorVisado: Boolean(item.elegibilidadPdf?.elegiblePorVisados),
+          motivosVisado: item.elegibilidadPdf?.motivos || [],
+          visadoIndeterminado: !item.elegibilidadPdf,
+        };
+      });
       return {
         alumnosSinIncorporar: review.alumnosSinIncorporar,
         items,
@@ -102,6 +109,15 @@ export default function BatchDocumentModal({
       prepareStudentPdf={prepareStudentPdf}
       revalidateStudentPdf={revalidateStudentPdf}
       isMissingApprovalError={isMissingApprovalError}
+      pendingStageTagLabel="Falta 2.ª etapa (asistencias)"
+      pendingStageAlertTitle={(pendingCount, totalCount) =>
+        pendingCount === totalCount && totalCount > 0
+          ? 'Emisión de PDF en espera de asistencias finales (2.ª etapa de 4.° bimestre).'
+          : `${pendingCount} boletín(es) en espera de asistencias finales (2.ª etapa de 4.° bimestre).`
+      }
+      pendingStageAlertDescription="Podés visar las calificaciones normalmente. Los PDFs se habilitarán cuando se completen y entreguen las asistencias finales del curso."
+      pendingStageActionLabel={onOpenAsistenciasB4 ? 'Ir a Asistencias finales' : undefined}
+      onPendingStageAction={onOpenAsistenciasB4}
       onClose={onClose}
       onReview={onReview}
     />

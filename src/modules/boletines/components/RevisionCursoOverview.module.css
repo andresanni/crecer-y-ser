@@ -86,6 +86,10 @@
   padding: 20px 24px 24px;
 }
 
+.stageNotice {
+  margin-bottom: 16px;
+}
+
 .studentCol {
   display: flex;
 }

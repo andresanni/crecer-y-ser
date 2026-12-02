@@ -391,6 +391,11 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
     const params = new URLSearchParams({ alumno: selectedBulletin.preparacionDocumental.alumnoId, seccion: section, curso: selectedCursoId, periodo: selectedPeriodoId, inscripcion: reviewInscripcionId });
     navigate(`/app/alumnos?${params}`);
   };
+  const openFinalAttendanceB4 = () => {
+    navigate(
+      `/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId || '')}&tab=asistencias&asistenciaCurso=${encodeURIComponent(selectedCursoId || '')}`,
+    );
+  };
   const openSupport = (term: number) => {
     if (detailHasChanges || !review || !selectedCursoId || !selectedPeriodoId || !reviewInscripcionId) return;
     const targets = periodos.filter(period => period.numeroPeriodo === term);
@@ -522,7 +527,7 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
               onStudent={openStudentData}
               onSupport={openSupport}
               onCursada={() => openStudentData('evaluaciones')}
-              onAsistenciasB4={() => navigate(`/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId || '')}&tab=asistencias&asistenciaCurso=${encodeURIComponent(selectedCursoId || '')}`)}
+              onAsistenciasB4={openFinalAttendanceB4}
               onRefresh={() => setDocumentRevision(value => value + 1)}
             />
             <VistaPorAlumno
@@ -602,13 +607,25 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
               totalBoletines={review.totalBoletines}
               actions={<Button disabled={reviewLoading || approvalBusy} onClick={() => setBatchScope(currentBatchScope)}>Generar PDFs del curso</Button>}
               onSelectStudent={handleSelectStudent}
+              onOpenAsistenciasB4={openFinalAttendanceB4}
             />
           )}
         </>
       )}
       {batchScope === currentBatchScope && selectedCursoId && selectedPeriodoId && (
         <React.Suspense fallback={<Spin />}>
-          <BatchDocumentModal key={currentBatchScope} cursoId={selectedCursoId} periodoId={selectedPeriodoId} cursoNombre={selectedCurso?.nombre || 'Curso'} onClose={() => setBatchScope(null)} onReview={handleSelectStudent} />
+          <BatchDocumentModal
+            key={currentBatchScope}
+            cursoId={selectedCursoId}
+            periodoId={selectedPeriodoId}
+            cursoNombre={selectedCurso?.nombre || 'Curso'}
+            onClose={() => setBatchScope(null)}
+            onReview={handleSelectStudent}
+            onOpenAsistenciasB4={() => {
+              setBatchScope(null);
+              openFinalAttendanceB4();
+            }}
+          />
         </React.Suspense>
       )}
     </SectionLayout>

@@ -483,4 +483,13 @@ El 12 de noviembre de 2026 se promovió la arquitectura stateless en el VPS de p
 - **PocketBase (`pocketbase.service`)**: actualizado mediante `deploy/publish-pocketbase.ps1` con respaldo en `/root/pb/deploy_backups/20261112-160505`, aplicando la migración `1792600000_removed_pdf_emissions_storage.js` y eliminando `pb_hooks/lib/pdfEmissions.js`.
 - **Saneamiento de disco (`deploy/cleanup-vps-pdf-storage.ps1`)**: se eliminaron los 8 directorios históricos de emisiones (`cysemissions001`) alojados en `deploy_backups` y `milestones` y se ejecutó `PRAGMA wal_checkpoint(TRUNCATE);`. El peso de `/root/pb/pb_data/storage` quedó en `4.0K`, `/root/pb/deploy_backups` se redujo de `659M` a `72M`, y `/root/pb/milestones` de `59M` a `3.4M`.
 
+### 5. Bifurcación de avisos documentales en 4.° bimestre (flujo en 2 etapas) — 2 de diciembre de 2026
+
+En **4.° bimestre**, por una restricción real de tiempos al cierre del ciclo lectivo, el llenado docente se desglosa en **2 etapas** independientes para optimizar y adelantar los tiempos de visado directivo: primero se entregan y visan las calificaciones (`instancias_carga_boletin`) y, en una segunda instancia, las asistencias finales (`instancias_asistencia_b4`).
+
+Para evitar que el pendiente normal de la 2.ª etapa sature las alertas de legajo incompleto y oculte faltantes reales (DNI, tutor único, apoyos o datos de Página 14 en Altas Tardías), el cliente clasifica `preparacionDocumental.faltantes` por `origen` (`src/modules/boletines/utils/documentReadiness.ts`) **sin alterar el contrato ni el bloqueo del servidor** (`buildDocumentSnapshot` continúa exigiendo `asistencias_b4` entregadas con `422 DATOS_DOCUMENTALES_INCOMPLETOS`):
+- **Faltantes documentales reales** (`origen` distinto de `'asistencias_b4'`): mantienen la alerta amarilla `Faltan datos para el PDF` en la libreta (`DocumentReadinessAlert.tsx`), la etiqueta `Faltan datos para PDF` en cada alumno del curso (`RevisionCursoOverview.tsx`) y el estado `Revisar datos` con acción `Completar datos` en el lote (`BatchDocumentModal.tsx`).
+- **2.ª etapa de asistencias finales pendiente** (`origen === 'asistencias_b4'`): se comunica mediante avisos informativos azules (`type="info"`) que aclaran explícitamente que se puede visar normalmente y que el PDF se habilitará al entregar las asistencias finales, ofreciendo el acceso `Ir a Asistencias finales` en el banner único del curso, en la libreta individual y en el modal por lote (donde los boletines ya visados sin faltantes reales figuran como `Falta 2.ª etapa (asistencias)`). Si un alumno combina ambos casos, la interfaz muestra ambas notificaciones por separado.
+
+
 

@@ -20,6 +20,7 @@ export type BatchRowStatus =
   | 'PDF listo'
   | 'Falta visar'
   | 'Revisar datos'
+  | 'Pendiente de etapa'
   | 'Reintentar';
 
 export interface BatchStudentReviewItem {
@@ -27,6 +28,8 @@ export interface BatchStudentReviewItem {
   nombreCompleto: string;
   documentalCompleta: boolean;
   mensajesFaltantesDocumentales: string[];
+  pendienteEtapa?: boolean;
+  motivosPendienteEtapa?: string[];
   elegiblePorVisado: boolean;
   motivosVisado: string[];
   visadoIndeterminado?: boolean;
@@ -63,6 +66,11 @@ export interface SharedBatchPdfModalProps {
     signal: AbortSignal,
   ) => Promise<void>;
   isMissingApprovalError?: (cause: unknown) => boolean;
+  pendingStageTagLabel?: string;
+  pendingStageAlertTitle?: (pendingCount: number, totalCount: number) => string;
+  pendingStageAlertDescription?: string;
+  pendingStageActionLabel?: string;
+  onPendingStageAction?: () => void;
   onClose: () => void;
   onReview?: (inscripcionId: string) => void;
 }
@@ -88,6 +96,11 @@ export function SharedBatchPdfModal({
   prepareStudentPdf,
   revalidateStudentPdf,
   isMissingApprovalError,
+  pendingStageTagLabel,
+  pendingStageAlertTitle,
+  pendingStageAlertDescription,
+  pendingStageActionLabel,
+  onPendingStageAction,
   onClose,
   onReview,
 }: SharedBatchPdfModalProps) {
@@ -98,6 +111,7 @@ export function SharedBatchPdfModal({
   const [reviewLoading, setReviewLoading] = useState(true);
   const [error, setError] = useState('');
   const [extra, setExtra] = useState(0);
+  const [pendingStageTotal, setPendingStageTotal] = useState(0);
   const controller = useRef<AbortController | null>(null);
 
   const prepare = useCallback(async () => {
@@ -110,11 +124,13 @@ export function SharedBatchPdfModal({
     setRows([]);
     setPreparedPdfs([]);
     setExtra(0);
+    setPendingStageTotal(0);
     try {
       const review = await loadCourseReview(current.signal);
       if (current.signal.aborted) return;
       setReviewLoading(false);
       setExtra(review.alumnosSinIncorporar);
+      setPendingStageTotal(review.items.filter((item) => item.pendienteEtapa).length);
       if (review.items.length > 100) {
         throw new Error(maxItemsErrorMessage);
       }
@@ -142,6 +158,10 @@ export function SharedBatchPdfModal({
             item.visadoIndeterminado ? 'Revisar datos' : 'Falta visar',
             item.motivosVisado.join(' ') || missingApprovalFallbackMessage,
           );
+          continue;
+        }
+        if (item.pendienteEtapa) {
+          update('Pendiente de etapa', (item.motivosPendienteEtapa || []).join(' '));
           continue;
         }
         update('Procesando PDF…');
@@ -243,6 +263,7 @@ export function SharedBatchPdfModal({
   ).length;
   const pendingApproval = rows.filter((row) => row.estado === 'Falta visar').length;
   const needsReview = rows.filter((row) => row.estado === 'Revisar datos').length;
+  const pendingStage = rows.filter((row) => row.estado === 'Pendiente de etapa').length;
   const failed = rows.filter((row) => row.estado === 'Reintentar').length;
   const itemDisplayLabel =
     itemPluralLabel ||
@@ -288,6 +309,25 @@ export function SharedBatchPdfModal({
             title={`${extra} alumno(s) todavía no incorporados a la revisión: no se incluirán.`}
           />
         )}
+        {!!pendingStageTotal && (
+          <Alert
+            type="info"
+            showIcon
+            title={
+              pendingStageAlertTitle
+                ? pendingStageAlertTitle(pendingStageTotal, rows.length)
+                : `${pendingStageTotal} ${itemDisplayLabel} en espera de completar una etapa pendiente antes de descargar.`
+            }
+            description={pendingStageAlertDescription}
+            action={
+              pendingStageActionLabel && onPendingStageAction ? (
+                <Button size="small" onClick={onPendingStageAction}>
+                  {pendingStageActionLabel}
+                </Button>
+              ) : undefined
+            }
+          />
+        )}
         {!!pendingApproval && (
           <Alert
             type="warning"
@@ -317,7 +357,7 @@ export function SharedBatchPdfModal({
                 ? 'active'
                 : failed || error
                   ? 'exception'
-                  : pendingApproval || needsReview
+                  : pendingApproval || needsReview || pendingStage
                     ? 'normal'
                     : undefined
             }
@@ -356,10 +396,14 @@ export function SharedBatchPdfModal({
                             ? 'error'
                             : estado === 'Falta visar' || estado === 'Revisar datos'
                               ? 'warning'
-                              : 'processing'
+                              : estado === 'Pendiente de etapa'
+                                ? 'blue'
+                                : 'processing'
                       }
                     >
-                      {estado}
+                      {estado === 'Pendiente de etapa' && pendingStageTagLabel
+                        ? pendingStageTagLabel
+                        : estado}
                     </Tag>
                   </Tooltip>
                   {estado === 'Revisar datos' && onReview && (
