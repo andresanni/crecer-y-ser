@@ -67,7 +67,7 @@ Toda tarea que modifique archivos listados en la Sección 4 debe cumplir estas t
 | :--- | :--- | :--- | :--- | :--- |
 | `UX-01` | Selección de período / instancia operativa | Nivel 2 | `src/shared/components/NavigationCard.tsx` | Boletines (`SeleccionBimestrePage.tsx`), Informes (`SeleccionTipoInformePage.tsx`), Asistencias (`AsistenciasPage.tsx`) |
 | `UX-02` | Formularios en modal y flujos secuenciales | Nivel 2 | `src/shared/components/FormModal.tsx` | Alumnos, Inscripciones, Boletines, Informes, Asistencias |
-| `UX-03` | Generación y descarga PDF individual y por lote | Nivel 3 | `src/shared/pdf/` (`SharedDownloadPdfButton.tsx`, `SharedBatchPdfModal.tsx`) | Boletines (`DownloadBulletinButton.tsx`, `BatchDocumentModal.tsx`), Informes (`DownloadInformeButton.tsx`, `BatchInformeModal.tsx`) |
+| `UX-03` | Generación y descarga PDF individual y por lote | Nivel 3 | `src/shared/pdf/` (`SharedDownloadPdfButton.tsx`, `SharedBatchPdfModal.tsx`) | Boletines (`DownloadBulletinButton.tsx`, `BatchDocumentModal.tsx` — usa el slot genérico opcional `pendienteEtapa` para la 2.ª etapa de asistencias B4), Informes (`DownloadInformeButton.tsx`, `BatchInformeModal.tsx`) |
 
 ---
 
@@ -137,7 +137,7 @@ Toda tarea que modifique archivos listados en la Sección 4 debe cumplir estas t
   - **Estado vacío por filtro**: cuando un filtro rápido no devuelve resultados, ofrecer botón directo para volver a `Todos`.
   - **Alumnos excluidos de la nómina (solo Dirección)**: al final de la vista del curso se muestra una sección separada y griseada (*"No incluidos en este bimestre (N)"* / *"No incluidos en la nómina de este informe (N)"*) con los inscriptos del curso excluidos de esa instancia. No se contabilizan en totales, porcentajes ni filtros, no son editables desde la revisión y ofrecen acceso directo `Ver en ficha` hacia `/app/alumnos?alumno=<id>&inscripcion=<enrId>&seccion=evaluaciones`. Los portales docentes (`/carga` y `/carga-informe`) nunca muestran alumnos excluidos.
 - **Variantes válidas por dominio**:
-  - **Boletines**: advertencias documentales de legajo/apoyos (`Faltan datos para PDF`), sincronización de matrículas incorporadas tras la entrega, y sugerencias basadas en promedio de criterios y cambios de `PPI`.
+  - **Boletines**: advertencias documentales de legajo/apoyos/pases (`Faltan datos para PDF`), bifurcadas exclusivamente en 4.° bimestre respecto del aviso informativo azul de 2.ª etapa de asistencias finales (`origen: 'asistencias_b4'`, propio del desglose en dos tiempos al cierre del ciclo lectivo para optimizar tiempos de visado), sincronización de matrículas incorporadas tras la entrega, y sugerencias basadas en promedio de criterios y cambios de `PPI`.
   - **Informes**: Desempeño General abreviado (en `CICLO_FINAL`), semáforo compacto de ítems, sugerencias de disonancia y acceso rápido a editar datos de la docente responsable.
 
 ---

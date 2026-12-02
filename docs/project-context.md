@@ -1,5 +1,14 @@
 # Contexto actual de Crecer y Ser
 
+## Bifurcación de avisos PDF para la 2.ª etapa de asistencias de 4.° bimestre — 2 de diciembre de 2026
+
+Esta mejora forma parte de la particularidad operativa del **4.° bimestre**, cuyo llenado docente se desglosa en **2 etapas** (1.ª etapa: calificaciones, criterios, síntesis conceptual y observaciones; 2.ª etapa: asistencias finales) debido a la falta de tiempo al finalizar las clases, permitiendo que Dirección adelante el visado académico apenas se entregan las notas sin esperar el cierre de asistencias:
+- **Motivo operativo**: al reutilizar `preparacionDocumental.faltantes` para bloquear la emisión PDF hasta recibir las asistencias finales (`origen: "asistencias_b4"`), todos los alumnos de un curso entregado aparecían marcados con la alerta amarilla `Faltan datos para PDF`, eclipsando los faltantes documentales reales (DNI, datos de responsable, apoyos o pases de Alta Tardía).
+- **Solución 100% frontend (sin cambios de backend ni despliegue en VPS)**: mediante el clasificador puro `classifyDocumentPreparation` (`src/modules/boletines/utils/documentReadiness.ts`), el panel directivo separa `origen === 'asistencias_b4'` del resto de los faltantes reales (`alumno`, `responsable`, `apoyos`, `cursada`), conservando intactos el bloqueo del botón de descarga y la guarda `422` del servidor:
+  - **Listado del curso (`RevisionCursoOverview.tsx`)**: la insignia amarilla `Faltan datos para PDF` en cada tarjeta queda reservada exclusivamente para faltantes documentales reales. Cuando el curso tiene pendiente la 2.ª etapa de asistencias, se muestra un único banner informativo azul (`type="info"`) arriba del listado con acceso directo `Ir a Asistencias finales` (si solo faltan alumnos puntuales post-entrega, se agrega una etiqueta azul discreta `Falta asistencia final` únicamente en esos casos).
+  - **Libreta del alumno (`DocumentReadinessAlert.tsx`)**: separa el `<Alert type="warning" title="Faltan datos para el PDF">` (solo datos de legajo/responsable/apoyos/pases) del aviso `<Alert type="info">` de 2.ª etapa pendiente (`PDF en espera de asistencias finales (2.ª etapa de 4.° bimestre)`), mostrando ambos de manera diferenciada si coinciden.
+  - **Lote PDF del curso (`SharedBatchPdfModal.tsx` y `BatchDocumentModal.tsx`)**: incorpora el estado opcional y agnóstico de dominio `Pendiente de etapa` (`Falta 2.ª etapa (asistencias)` en azul, sin botón engañoso `Completar datos`), reservando `Revisar datos` únicamente para faltantes documentales reales y mostrando un aviso informativo superior con acceso a `Ir a Asistencias finales`.
+
 ## Observaciones PPI estructuradas en Informes de Maestras — 26 de noviembre de 2026
 
 En paridad con Boletines (`UX-05` en `docs/ux-patterns-registry.md`), se reemplazó el texto libre de `Observaciones` en el portal docente de Informes (`/carga-informe`, `VistaInformePorAlumno.tsx`) por el control booleano `ObservacionPpiInformeToggle.tsx`:

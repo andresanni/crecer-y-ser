@@ -6,7 +6,7 @@ import {
   ClockCircleOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
-import { Button, Card, Col, Empty, Row, Segmented, Tag, Tooltip, Typography } from 'antd';
+import { Alert, Button, Card, Col, Empty, Row, Segmented, Tag, Tooltip, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import {
   formatCalificacionBoletinShortLabel,
@@ -16,6 +16,7 @@ import type {
   AlumnoExcluidoBoletin,
   StaffReviewBulletin,
 } from '../services/gradebookDataSource.service';
+import { classifyDocumentPreparation } from '../utils/documentReadiness';
 import styles from './RevisionCursoOverview.module.css';
 
 interface RevisionCursoOverviewProps {
@@ -26,6 +27,7 @@ interface RevisionCursoOverviewProps {
   totalBoletines: number;
   actions: React.ReactNode;
   onSelectStudent: (inscripcionId: string) => void;
+  onOpenAsistenciasB4?: () => void;
 }
 
 interface RevisionCursoHeaderProps {
@@ -62,6 +64,7 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
   totalBoletines,
   actions,
   onSelectStudent,
+  onOpenAsistenciasB4,
 }) => {
   const navigate = useNavigate();
   const [listFilter, setListFilter] = useState<'TODOS' | 'SUGERENCIAS' | 'PENDIENTES'>('TODOS');
@@ -70,6 +73,24 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
     () => new Map(boletines.map((boletin) => [boletin.inscripcionId, boletin])),
     [boletines],
   );
+
+  const { pendingFinalAttendanceCount, allPendingFinalAttendance } = useMemo(() => {
+    let withPreparation = 0;
+    let pendingFinalAttendance = 0;
+    for (const alumno of alumnos) {
+      const preparation = bulletinByEnrollment.get(alumno.inscripcionId)?.preparacionDocumental;
+      if (!preparation) continue;
+      withPreparation += 1;
+      if (classifyDocumentPreparation(preparation).hasPendingFinalAttendanceStage) {
+        pendingFinalAttendance += 1;
+      }
+    }
+    return {
+      pendingFinalAttendanceCount: pendingFinalAttendance,
+      allPendingFinalAttendance:
+        withPreparation > 0 && pendingFinalAttendance === withPreparation,
+    };
+  }, [alumnos, bulletinByEnrollment]);
 
   const countConSugerencias = useMemo(
     () =>
@@ -126,6 +147,32 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
         </Tag>
       </div>
       <div className={styles.content}>
+        {pendingFinalAttendanceCount > 0 && (
+          <Alert
+            type="info"
+            showIcon
+            className={styles.stageNotice}
+            title={
+              allPendingFinalAttendance
+                ? 'Emisión de PDF en espera de la 2.ª etapa (Asistencias finales)'
+                : pendingFinalAttendanceCount === 1
+                  ? '1 alumno sin asistencias finales cargadas (2.ª etapa)'
+                  : `${pendingFinalAttendanceCount} alumnos sin asistencias finales cargadas (2.ª etapa)`
+            }
+            description={
+              allPendingFinalAttendance
+                ? 'Podés revisar y visar las calificaciones de todo el curso normalmente. El PDF de 4.° bimestre se habilitará cuando se entreguen las asistencias finales.'
+                : 'Podés visar sus calificaciones normalmente. Sus PDFs se habilitarán al completar las asistencias finales faltantes.'
+            }
+            action={
+              onOpenAsistenciasB4 ? (
+                <Button size="small" onClick={onOpenAsistenciasB4}>
+                  Ir a Asistencias finales
+                </Button>
+              ) : undefined
+            }
+          />
+        )}
         {alumnos.length === 0 ? (
           <Empty description="No hay alumnos en este curso" />
         ) : filteredAlumnos.length === 0 ? (
@@ -139,6 +186,9 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
             {filteredAlumnos.map((alumno) => {
               const bulletin = bulletinByEnrollment.get(alumno.inscripcionId);
               const isVisado = bulletin?.estado === 'VISADO';
+              const readiness = classifyDocumentPreparation(bulletin?.preparacionDocumental);
+              const showPartialAttendanceTag =
+                readiness.hasPendingFinalAttendanceStage && !allPendingFinalAttendance;
               const sugerenciasPromedio = bulletin?.sugerenciasPromedio || [];
               const sugerenciasPpi = bulletin?.sugerenciasPpi || [];
               const totalSugerencias = sugerenciasPromedio.length + sugerenciasPpi.length;
@@ -171,7 +221,7 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
                         <Typography.Text strong className={styles.studentNameText}>
                           {alumno.nombreCompleto}
                         </Typography.Text>
-                        {(totalSugerencias > 0 || bulletin?.preparacionDocumental?.completa === false) && (
+                        {(totalSugerencias > 0 || readiness.hasDocumentIssues || showPartialAttendanceTag) && (
                           <div className={styles.studentTags}>
                             {totalSugerencias > 0 && (
                               <Tooltip title={sugerenciasTooltip}>
@@ -184,9 +234,14 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
                                 </span>
                               </Tooltip>
                             )}
-                            {bulletin?.preparacionDocumental?.completa === false && (
+                            {readiness.hasDocumentIssues && (
                               <Tag color="warning" className={styles.secondaryTag}>
                                 Faltan datos para PDF
+                              </Tag>
+                            )}
+                            {showPartialAttendanceTag && (
+                              <Tag color="blue" className={styles.secondaryTag}>
+                                Falta asistencia final
                               </Tag>
                             )}
                           </div>
