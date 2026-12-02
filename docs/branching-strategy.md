@@ -1,6 +1,6 @@
 # Estrategia de ramas y promoción
 
-Actualizado: 27 de septiembre de 2026.
+Actualizado: 2 de diciembre de 2026.
 
 ## Objetivo
 
@@ -17,15 +17,15 @@ Git separa la integración cotidiana de la publicación productiva. Los entornos
 
 ## Ramas de trabajo
 
-Durante el desarrollo temprano, las features, correcciones y tareas documentales pueden integrarse mediante commits y push directos a `dev`. Cuando convenga aislar una tarea o revisar cambios antes de integrarlos, se puede crear una rama desde `dev` y abrir un pull request:
+Dado que el proyecto es unipersonal y se desarrolla con asistencia controlada de agentes, las features, correcciones y tareas documentales pueden integrarse mediante commits y push directos a `dev`. Cuando convenga aislar una tarea larga, experimental o paralela (por ejemplo con git worktree), se crea una rama desde `dev` y luego se integra mediante merge o pull request opcional:
 
 ```text
-dev -> feature/<nombre> -> pull request opcional hacia dev
+dev -> feature/<nombre> -> merge o pull request opcional hacia dev
 ```
 
-Los nombres deben ser breves y descriptivos. Las ramas temporales se eliminan después de confirmar que su historial quedó integrado. Esta excepción para `dev` dura hasta que la aplicación tenga su primera versión operativa; en ese momento se revisará la política de integración.
+Los nombres deben ser breves y descriptivos. Las ramas temporales se eliminan después de confirmar que su historial quedó integrado.
 
-Cuando una mejora validada impacte un arquetipo UX compartido documentado en `docs/ux-patterns-registry.md`, la propagación de paridad hacia los módulos hermanos (o la promoción de su shell visual a `src/shared/`) puede y debe resolverse dentro de la misma rama o pull request, evitando duplicar ciclos de commits, revisiones y despliegues.
+Cuando una mejora validada impacte un arquetipo UX compartido documentado en `docs/ux-patterns-registry.md`, la propagación de paridad hacia los módulos hermanos (o la promoción de su shell visual a `src/shared/`) puede y debe resolverse dentro de la misma rama o bloque de integración, evitando duplicar ciclos de commits y despliegues.
 
 No se trabaja directamente sobre `master` y no se usa `master` como rama de desarrollo cotidiano.
 
@@ -41,16 +41,18 @@ Antes de integrar cambios en `dev`, tanto por push directo como por pull request
 
 ## Release a producción
 
-Una release se prepara mediante pull request de `dev` hacia `master`.
+Una release se promueve integrando `dev` en `master` mediante merge controlado (`git merge --no-ff dev` o fast-forward) y `git push origin master`. Abrir un pull request de `dev` hacia `master` es opcional y se reserva para releases amplias donde convenga revisar el diff consolidado en GitHub.
 
-1. Confirmar que las features incluidas están aceptadas y que `dev` está verde.
+1. Confirmar que las features incluidas están aceptadas y que el último commit de `dev` tiene el workflow `Quality` en verde en GitHub Actions.
 2. Repetir pruebas integradas contra PocketBase local.
 3. Ensayar migraciones y hooks contra una copia aislada y saneada de producción cuando corresponda.
 4. Crear el backup productivo y desplegar primero el backend si el cambio es compatible con el frontend vigente.
 5. Verificar health, permisos y endpoints del VPS.
-6. Aprobar y fusionar el pull request hacia `master`.
+6. Fusionar `dev` en `master` (preferentemente con `git merge --no-ff dev` para conservar un hito legible de release) y publicar con `git push origin master`, o fusionar mediante pull request opcional.
 7. Esperar el deployment de Vercel y ejecutar la aceptación productiva.
-8. Crear un tag anotado para releases o baselines relevantes.
+8. Crear un tag anotado para releases o baselines relevantes cuando corresponda.
+
+Ningún agente debe ejecutar merges ni `git push` hacia `master` por iniciativa propia; toda promoción a `master` requiere instrucción explícita del propietario del repositorio en el turno actual.
 
 Vercel construye y publica únicamente `master`. Mientras no exista un PocketBase de staging, `dev` y las ramas temporales omiten el build de Preview y nunca reciben la URL del backend productivo. Los eventos de pull request pueden dejar un deployment omitido visible en Vercel.
 
@@ -59,28 +61,26 @@ Vercel construye y publica únicamente `master`. Mientras no exista un PocketBas
 Un incidente productivo parte del último `master`:
 
 ```text
-master -> hotfix/<nombre> -> pull request hacia master -> retorno hacia dev
+master -> hotfix/<nombre> -> merge (o pull request opcional) hacia master -> retorno hacia dev
 ```
 
-Después de publicar el hotfix, su commit debe integrarse inmediatamente en `dev` mediante merge o pull request. Esto evita que la siguiente release reintroduzca el defecto.
+Antes de publicar el hotfix en `master`, validar localmente con `npm run lint`, `npm run build` y las comprobaciones correspondientes. Después de publicar el hotfix, su commit debe integrarse inmediatamente en `dev` mediante merge o pull request. Esto evita que la siguiente release reintroduzca el defecto.
 
 ## Protecciones esperadas en GitHub
 
 Para `master`:
 
-- exigir pull request;
-- exigir que `Quality` finalice correctamente;
-- exigir resolución de conversaciones;
-- bloquear force-push y eliminación;
-- aplicar las reglas también a administradores cuando el plan lo permita.
+- permitir merge y push directos controlados por el propietario del repositorio, sin exigir pull request obligatorio ni aprobaciones de terceros;
+- mantener `Quality` en cada push y pull request para auditar la integración y conservar trazabilidad en GitHub Actions;
+- bloquear force-push y eliminación de la rama.
 
 Para `dev`:
 
-- permitir commits y push directos durante el desarrollo temprano, sin exigir pull request ni checks previos al push;
-- mantener `Quality` en cada push y pull request para detectar fallos de integración;
-- bloquear force-push y eliminación.
+- permitir commits y push directos, sin exigir pull request ni checks previos al push;
+- mantener `Quality` en cada push y pull request para detectar fallos de integración antes de promover a `master`;
+- bloquear force-push y eliminación de la rama.
 
-Un fallo de `Quality` en `dev` debe corregirse antes de preparar una release. `master` conserva la exigencia de pull request y checks aprobados; sus operaciones excepcionales deben quedar justificadas en el historial.
+Un fallo de `Quality` en `dev` debe corregirse antes de promover cambios a `master`. Aunque `master` admite promoción directa sin pull request obligatorio, continúa prohibido desarrollar directamente sobre `master` y permanecen bloqueados el force-push y el borrado de rama.
 
 ## Entorno local
 
