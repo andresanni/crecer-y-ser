@@ -27,6 +27,7 @@ Antes de modificar código, consultar:
 
 - Respetar TypeScript estricto y la organización vertical por dominio en `src/modules`.
 - Preservar cambios existentes y revisar `git status` antes de editar.
+- No desarrollar directamente sobre `master` ni ejecutar merges o `git push` hacia `master` sin instrucción explícita del usuario; verificar `Quality` en verde sobre `dev` antes de promover cambios según `docs/branching-strategy.md`.
 - No añadir comentarios en código fuente, archivos de configuración, CSS o HTML. Expresar la intención mediante nombres claros y mantener las decisiones duraderas en `docs/`.
 - No duplicar paletas, tipografías, layouts ni estilos compartidos dentro de módulos.
 - Usar `MainLayout` únicamente como shell global de `/app` y `SectionLayout` para cada pantalla operativa.
