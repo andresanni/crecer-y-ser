@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BottomToastScope } from '../../../shared/components/BottomToastScope';
 import { CargaNotasDashboardPage } from './MonitoreoProgresoPage';
 import { PlanillaCalificacionesPage } from './PlanillaCalificacionesPage';
 import { RevisionAsistenciasB4Page } from './RevisionAsistenciasB4Page';
@@ -24,25 +25,29 @@ export const CargaNotasPage = () => {
 
   if (selectedAsistenciaCursoId) {
     return (
-      <RevisionAsistenciasB4Page
-        key={`${selectedAsistenciaCursoId}:${selectedPeriodoId}`}
-        cursoId={selectedAsistenciaCursoId}
-        periodoId={selectedPeriodoId}
-        onBack={() => (
-          navigate(`/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId)}&tab=asistencias`)
-        )}
-      />
+      <BottomToastScope>
+        <RevisionAsistenciasB4Page
+          key={`${selectedAsistenciaCursoId}:${selectedPeriodoId}`}
+          cursoId={selectedAsistenciaCursoId}
+          periodoId={selectedPeriodoId}
+          onBack={() => (
+            navigate(`/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId)}&tab=asistencias`)
+          )}
+        />
+      </BottomToastScope>
     );
   }
 
   if (selectedCursoId) {
     return (
-      <PlanillaCalificacionesPage
-        key={`${selectedCursoId}:${selectedPeriodoId}`}
-        onBackToDashboard={() => (
-          navigate(`/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId)}`)
-        )}
-      />
+      <BottomToastScope>
+        <PlanillaCalificacionesPage
+          key={`${selectedCursoId}:${selectedPeriodoId}`}
+          onBackToDashboard={() => (
+            navigate(`/app/boletines/calificaciones?periodo=${encodeURIComponent(selectedPeriodoId)}`)
+          )}
+        />
+      </BottomToastScope>
     );
   }
 

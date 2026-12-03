@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/es';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from './shared/components/MainLayout';
+import { BottomToastScope } from './shared/components/BottomToastScope';
 import { AlumnoList } from './modules/alumnos/components/AlumnoList';
 import { CargaNotasPage } from './modules/boletines/components/CargaNotasPage';
 import { BoletinConfigPage } from './modules/boletines/components/BoletinConfigPage';
@@ -27,9 +28,11 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/carga" element={<CargaDocentePublicaPage />} />
-            <Route path="/carga-asistencias" element={<CargaAsistenciasB4PublicaPage />} />
-            <Route path="/carga-informe" element={<CargaInformePublicaPage />} />
+            <Route element={<BottomToastScope />}>
+              <Route path="/carga" element={<CargaDocentePublicaPage />} />
+              <Route path="/carga-asistencias" element={<CargaAsistenciasB4PublicaPage />} />
+              <Route path="/carga-informe" element={<CargaInformePublicaPage />} />
+            </Route>
             <Route path="/app" element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
                 <Route index element={<Navigate replace to="/app/alumnos" />} />

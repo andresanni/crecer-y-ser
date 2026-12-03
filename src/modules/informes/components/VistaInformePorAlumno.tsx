@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   App,
@@ -105,6 +105,7 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
 }) => {
   const { message, modal } = App.useApp();
   const tableCaptionId = useId();
+  const studentToolbarRef = useRef<HTMLDivElement>(null);
 
   const [requestedInscripcionId, setRequestedInscripcionId] = useState<string | null>(
     initialInscripcionId || alumnos[0]?.inscripcionId || null,
@@ -632,7 +633,7 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
         </div>
       )}
 
-      <Card className={styles.studentToolbar}>
+      <Card ref={studentToolbarRef} className={styles.studentToolbar}>
         <div className={styles.toolbarRow}>
           <div className={styles.studentNavGroup}>
             <Button
@@ -651,6 +652,7 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
                 return Boolean(search && search.toLowerCase().includes(input.toLowerCase()));
               }}
               placement="bottomLeft"
+              getPopupContainer={() => studentToolbarRef.current ?? document.body}
               classNames={{ popup: { root: styles.studentDropdown } }}
               className={`${styles.studentSelect} ${styles.desktopStudentSelect}`}
               value={selectedInscripcionId}

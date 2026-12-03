@@ -24,6 +24,7 @@ import {
 } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { SectionLayout } from '../../../shared/components/SectionLayout';
+import { BottomToastScope } from '../../../shared/components/BottomToastScope';
 import { NavigationCard, NavigationCardGrid } from '../../../shared/components/NavigationCard';
 import ui from '../../../shared/styles/ui.module.css';
 import { useAppStore } from '../../../store/appStore';
@@ -472,12 +473,14 @@ export const AsistenciasPage = () => {
       )}
 
       {cursoSeleccionadoId && !loading && !errorCarga && registroCompleto && (
-        <CargaAsistenciaMatrix
-          key={`${registroCompleto.curso.id}_${registroCompleto.mesCalendario.id}`}
-          registro={registroCompleto}
-          onRecargar={() => void cargarRegistro()}
-          onCambiosPendientes={setCambiosPendientes}
-        />
+        <BottomToastScope>
+          <CargaAsistenciaMatrix
+            key={`${registroCompleto.curso.id}_${registroCompleto.mesCalendario.id}`}
+            registro={registroCompleto}
+            onRecargar={() => void cargarRegistro()}
+            onCambiosPendientes={setCambiosPendientes}
+          />
+        </BottomToastScope>
       )}
 
       {cicloActual && (

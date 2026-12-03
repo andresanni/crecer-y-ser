@@ -12,6 +12,7 @@ import {
   Switch,
   InputNumber,
   Input,
+  type InputRef,
   Row,
   Col,
   Empty,
@@ -240,6 +241,19 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
   const [hintsPopoverOpen, setHintsPopoverOpen] = useState<boolean>(false);
   const [highlightedMateriaId, setHighlightedMateriaId] = useState<string | null>(null);
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const studentBannerRef = useRef<HTMLDivElement>(null);
+  const studentSearchInputRef = useRef<InputRef>(null);
+
+  useEffect(() => {
+    if (!stickySelectorOpen) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      studentSearchInputRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [stickySelectorOpen]);
 
   useEffect(() => () => {
     if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
@@ -1016,7 +1030,8 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
               open={hintsPopoverOpen}
               onOpenChange={setHintsPopoverOpen}
               trigger="click"
-              placement="bottomLeft"
+              placement="bottom"
+              getPopupContainer={() => studentBannerRef.current ?? document.body}
               content={
                 <div className={styles.studentHintPopoverList}>
                   {studentSuggestions.map((item) => (
@@ -1156,6 +1171,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
       { }
       {currentAlumno && (
         <div
+          ref={studentBannerRef}
           className={`${ui.operationalContent} ${styles.studentBanner}`}
         >
           { }
@@ -1183,7 +1199,8 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
               open={stickySelectorOpen}
               onOpenChange={setStickySelectorOpen}
               trigger="click"
-              placement="bottomLeft"
+              placement="bottom"
+              getPopupContainer={() => studentBannerRef.current ?? document.body}
               overlayStyle={{ width: 340, maxWidth: 'calc(100vw - 20px)' }}
               content={
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0' }}>
@@ -1197,6 +1214,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                 </div>
 
                 <Input
+                  ref={studentSearchInputRef}
                   prefix={<SearchOutlined style={{ color: 'var(--cys-color-text-secondary)' }} />}
                   placeholder="Buscar por apellido o N° de orden..."
                   value={studentSearchQuery}
@@ -1204,7 +1222,6 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                   allowClear
                   size="small"
                   style={{ borderRadius: 8 }}
-                  autoFocus
                 />
 
                 <div

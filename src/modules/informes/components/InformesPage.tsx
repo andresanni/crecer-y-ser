@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { BottomToastScope } from '../../../shared/components/BottomToastScope';
 import { isValidTipoInforme, type TipoInforme } from '../models/informe.model';
 import { SeleccionTipoInformePage } from './SeleccionTipoInformePage';
 import { TableroInformesPage } from './TableroInformesPage';
@@ -25,28 +26,30 @@ export const InformesPage: React.FC = () => {
 
   if (instanciaId) {
     return (
-      <RevisionInformePage
-        key={instanciaId}
-        instanciaId={instanciaId}
-        selectedInscripcionId={inscripcionId}
-        onSelectInscripcion={(nextInscripcionId) => {
-          setSearchParams(
-            (prev) => {
-              const next = new URLSearchParams(prev);
-              if (nextInscripcionId) {
-                next.set('inscripcion', nextInscripcionId);
-              } else {
-                next.delete('inscripcion');
-              }
-              return next;
-            },
-            { replace: true },
-          );
-        }}
-        onBackToDashboard={() => {
-          navigate(`/app/informes?tipo=${encodeURIComponent(tipoInforme)}`);
-        }}
-      />
+      <BottomToastScope>
+        <RevisionInformePage
+          key={instanciaId}
+          instanciaId={instanciaId}
+          selectedInscripcionId={inscripcionId}
+          onSelectInscripcion={(nextInscripcionId) => {
+            setSearchParams(
+              (prev) => {
+                const next = new URLSearchParams(prev);
+                if (nextInscripcionId) {
+                  next.set('inscripcion', nextInscripcionId);
+                } else {
+                  next.delete('inscripcion');
+                }
+                return next;
+              },
+              { replace: true },
+            );
+          }}
+          onBackToDashboard={() => {
+            navigate(`/app/informes?tipo=${encodeURIComponent(tipoInforme)}`);
+          }}
+        />
+      </BottomToastScope>
     );
   }
 

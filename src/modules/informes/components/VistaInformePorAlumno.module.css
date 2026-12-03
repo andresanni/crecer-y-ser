@@ -10,7 +10,7 @@
 .studentToolbar {
   position: sticky;
   top: 10px;
-  z-index: 95;
+  z-index: 105;
   border-radius: 14px;
   border: 1px solid var(--cys-color-border-secondary);
   background: var(--cys-color-bg-container);

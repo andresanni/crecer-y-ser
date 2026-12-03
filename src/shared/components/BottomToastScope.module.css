@@ -1,0 +1,62 @@
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+  --cys-toast-bottom-offset: 20px;
+  top: auto;
+  bottom: calc(
+    var(--cys-toast-bottom-offset) + env(safe-area-inset-bottom, 0px) - var(--notification-margin-edge, 24px)
+  );
+  height: auto;
+  max-height: calc(100dvh - 16px);
+  transition: bottom 0.2s ease;
+}
+
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice) {
+  max-width: calc(100vw - 32px);
+}
+
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice-title) {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-appear-prepare),
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-enter-prepare),
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-appear-start),
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-enter-start),
+.bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-leave-active) {
+  transform: translate3d(-50%, 24px, 0) scale(var(--notification-scale, 1));
+}
+
+:global(body:has(.cys-floating-action-bar, [data-cys-floating-dock="true"])) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+  --cys-toast-bottom-offset: 92px;
+}
+
+@media (max-width: 767px) {
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+    --cys-toast-bottom-offset: 16px;
+    padding-inline: 16px;
+  }
+
+  :global(body:has(.cys-floating-action-bar)) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+    --cys-toast-bottom-offset: 132px;
+  }
+
+  :global(body:has([data-cys-floating-dock="true"])) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+    --cys-toast-bottom-offset: 168px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+    transition: none;
+  }
+
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice),
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-appear-prepare),
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-enter-prepare),
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-appear-start),
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-enter-start),
+  .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) :global(.ant-message-notice.ant-message-fade-leave-active) {
+    transform: translate3d(-50%, 0, 0);
+    transition: opacity 0.01ms;
+  }
+}

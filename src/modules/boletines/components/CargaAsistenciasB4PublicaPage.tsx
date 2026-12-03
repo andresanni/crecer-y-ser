@@ -396,7 +396,7 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
         ))}
       </div>
 
-      <div className={styles.floatingDock}>
+      <div className={styles.floatingDock} data-cys-floating-dock="true">
         <Typography.Text strong>
           {hasChanges
             ? `${dirtyIds.length} alumno(s) con cambios sin guardar`

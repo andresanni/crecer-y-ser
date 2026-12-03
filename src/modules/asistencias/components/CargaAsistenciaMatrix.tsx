@@ -472,7 +472,7 @@ export const CargaAsistenciaMatrix = ({
                                 type={marca === opt.estado ? 'primary' : 'default'}
                                 onClick={() => {
                                   handleCambiarMarca(alumno, d, opt.estado);
-                                  cellRefs.current.get(cellKey)?.focus();
+                                  cellRefs.current.get(cellKey)?.focus({ preventScroll: true });
                                 }}
                               >
                                 {opt.etiqueta}
