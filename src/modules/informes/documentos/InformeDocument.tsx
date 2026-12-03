@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
-import { isNoCorrespondeOption, type ItemPlantillaInforme } from '../models/informe.model';
+import {
+  formatMateriaNombreUI,
+  formatTituloTablaInforme,
+  isNoCorrespondeOption,
+  type ItemPlantillaInforme,
+} from '../models/informe.model';
 import type { InformeDocumentSnapshotDatos } from './informeSnapshot.model';
 import { HeaderDecorations } from './HeaderDecorations';
 import styles from './InformeDocument.module.css';
@@ -104,7 +109,9 @@ export const InformeDocument: React.FC<InformeDocumentProps> = ({
         ? 'Primer Cuatrimestre'
         : 'Primer Bimestre';
 
-  const rightSubjectLabel = materia?.etiquetaPdf || 'Maestras';
+  const rightSubjectLabel = materia
+    ? formatMateriaNombreUI(materia.etiquetaPdf || materia.nombre)
+    : 'Maestras';
   const visibleEscalaItems = useMemo(
     () => plantilla.escalaItems.filter((opt) => !isNoCorrespondeOption(opt.codigo, opt.etiqueta)),
     [plantilla.escalaItems],
@@ -300,7 +307,7 @@ export const InformeDocument: React.FC<InformeDocumentProps> = ({
                             colSpan={hasBlocks ? 2 : 1}
                             className={styles.itemsHeaderTitle}
                           >
-                            {plantilla.tituloTabla}
+                            {formatTituloTablaInforme(plantilla.tituloTabla)}
                           </th>
                           {visibleEscalaItems.map((opt) => (
                             <th

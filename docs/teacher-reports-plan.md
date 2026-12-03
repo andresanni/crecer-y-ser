@@ -230,7 +230,7 @@ erDiagram
    - Alineación vertical y separación visual de insignias numéricas de consigna.
    - Exclusión canónica de la opción «No corresponde» de las escalas de desempeño general y contenidos en todos los ciclos.
    - Integración de contadores de progreso en el modal de alumnos (`X/Y completos` en carga docente, `X/Y visados` en supervisión directiva) y remoción del botón redundante de progreso en la barra móvil.
-   - Formato simplificado de materias especiales en la interfaz de usuario (`Artes Visuales`, `Música`, `Inglés` y `Tecnología` a través de `formatMateriaNombreUI`), preservando la denominación oficial de base de datos para la emisión de PDF.
+   - Formato simplificado de materias especiales en la capa de presentación de Informes (`Artes Visuales`, `Música`, `Inglés` y `Tecnología` a través de `formatMateriaNombreUI`, y `Contenidos de Música` a través de `formatTituloTablaInforme` / `templateDto`), aplicado de forma consistente tanto en la interfaz de usuario como en el título y encabezado del PDF (`etiquetaPdf: "Música"`).
 
 #### Paso 1.4: Plantilla Documental A4 y Emisión Reactiva de PDFs (`CICLO_FINAL`) (Actualizado — Noviembre de 2026)
 1. Implementado el endpoint canónico `GET /api/cys/directivo/informes/:instanciaId/alumnos/:cursadaId/instantanea` con verificación transaccional de elegibilidad y cálculo de `huella` SHA-256. Los antiguos endpoints de persistencia (`/emisiones` y `/archivo`) fueron eliminados en `1792600000_removed_pdf_emissions_storage.js`.

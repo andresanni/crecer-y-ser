@@ -37,6 +37,7 @@ import {
 import {
   classifyInformeItemTone,
   computeLiveStudentSemaforo,
+  formatTituloTablaInforme,
   getGeneralPerformanceTone,
   isNoCorrespondeOption,
   type AlumnoInformeRow,
@@ -781,7 +782,7 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
           <div className={styles.cardHeaderRow} style={{ marginBottom: 14 }}>
             <div className={styles.cardTitleGroup}>
               <Typography.Title level={5} style={{ margin: 0 }}>
-                {plantilla.tituloTabla}
+                {formatTituloTablaInforme(plantilla.tituloTabla)}
               </Typography.Title>
               {readOnly ? (
                 <SemaforoStudentPills semaforo={liveInsights.semaforo} compact showLabels />
@@ -867,7 +868,7 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
             >
               <table className={styles.itemsTable}>
                 <caption id={tableCaptionId} className="sr-only" style={{ display: 'none' }}>
-                  {plantilla.tituloTabla} — {currentAlumno.nombreCompleto}
+                  {formatTituloTablaInforme(plantilla.tituloTabla)} — {currentAlumno.nombreCompleto}
                 </caption>
                 <thead>
                   <tr>

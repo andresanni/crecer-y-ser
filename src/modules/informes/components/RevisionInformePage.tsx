@@ -32,6 +32,7 @@ import ui from '../../../shared/styles/ui.module.css';
 import {
   formatDesempenoGeneralShortLabel,
   formatMateriaNombreUI,
+  formatTituloTablaInforme,
   getGeneralPerformanceTone,
   TIPOS_INFORME_META,
   type AlumnoInformeRow,
@@ -459,7 +460,7 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
               <div className={styles.toolbar}>
                 <div className={styles.toolbarLeft}>
                   <Tag color="blue" style={{ margin: 0, fontWeight: 600 }}>
-                    {review.plantilla.tituloTabla} · {review.items.length} ítems
+                    {formatTituloTablaInforme(review.plantilla.tituloTabla)} · {review.items.length} ítems
                   </Tag>
                   {review.informes.length > 0 && (
                     <Segmented

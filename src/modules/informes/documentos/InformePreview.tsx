@@ -443,7 +443,7 @@ export function InformePreview() {
 
   const tituloTabla = useMemo(() => {
     if (isInicial && materiaCodigo === 'ED_FISICA') return 'Contenidos de Educación Física';
-    if (materiaCodigo === 'MUSICA') return 'Contenidos de Educación Musical';
+    if (materiaCodigo === 'MUSICA') return 'Contenidos de Música';
     if (materiaCodigo === 'TECNOLOGIA') return 'Contenidos de Tecnología';
     if (materiaCodigo === 'INGLES') return 'Contenidos de Inglés';
     if (materiaCodigo === 'ED_FISICA') return 'Logros del Area Educacion Fisica';
@@ -504,7 +504,7 @@ export function InformePreview() {
             ? 'Educación Física'
             : 'Educación Artística - Artes visuales';
     const etiquetaMateria = isMusica
-      ? 'Educación Musical'
+      ? 'Música'
       : isTecnologia
         ? 'Tecnología'
         : isIngles
@@ -646,14 +646,14 @@ export function InformePreview() {
                 <>
                   <option value="ED_FISICA">Educación Física (24 consignas · 1 página)</option>
                   <option value="INGLES">Lenguas Adicionales - Inglés (18 consignas)</option>
-                  <option value="MUSICA">Educación Artística - Música (16 consignas)</option>
+                  <option value="MUSICA">Música (16 consignas)</option>
                 </>
               ) : (
                 <>
                   <option value="ED_FISICA">Educación Física (2 páginas · 3 variantes por grado)</option>
                   <option value="INGLES">Lenguas Adicionales - Inglés (18 consignas)</option>
                   <option value="TECNOLOGIA">Tecnología, Diseño y Programación (17 consignas)</option>
-                  <option value="MUSICA">Educación Artística - Música (19 consignas)</option>
+                  <option value="MUSICA">Música (19 consignas)</option>
                   <option value="ARTES_VISUALES">Educación Artística - Artes Visuales (18 consignas)</option>
                 </>
               )}

@@ -134,6 +134,13 @@ export const formatMateriaNombreUI = (nombre?: string | null): string => {
   return trimmed;
 };
 
+export const formatTituloTablaInforme = (titulo?: string | null): string => {
+  if (!titulo) return '';
+  return titulo
+    .trim()
+    .replace(/\b(?:educaci[oó]n|ed\.?)\s+musical\b/gi, 'Música');
+};
+
 export interface PlantillaInforme {
   id: string;
   codigo: string;

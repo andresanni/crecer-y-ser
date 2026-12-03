@@ -112,7 +112,7 @@ function classifySpecialSubject(name) {
     return { codigoEspecial: "INGLES", ordenEspecial: 3, etiquetaPdf: "Inglés" }
   }
   if (normalized.indexOf("musica") !== -1) {
-    return { codigoEspecial: "MUSICA", ordenEspecial: 4, etiquetaPdf: "Educación Musical" }
+    return { codigoEspecial: "MUSICA", ordenEspecial: 4, etiquetaPdf: "Música" }
   }
   if (normalized.indexOf("tecnologia") !== -1) {
     return { codigoEspecial: "TECNOLOGIA", ordenEspecial: 5, etiquetaPdf: "Tecnología" }
@@ -538,6 +538,10 @@ function computeCourseReviewInsights(templateCode, requiresGeneral, items, stude
   }
 }
 
+function formatTemplateTableTitle(raw) {
+  return String(raw || "").trim().replace(/\b(?:educaci[oó]n|ed\.?)\s+musical\b/gi, "Música")
+}
+
 function templateDto(record, course) {
   return {
     id: record.getId(),
@@ -546,7 +550,7 @@ function templateDto(record, course) {
     materiaId: record.getString("materia_id") || null,
     gradoDesde: record.getInt("grado_desde"),
     gradoHasta: record.getInt("grado_hasta"),
-    tituloTabla: record.getString("titulo_tabla"),
+    tituloTabla: formatTemplateTableTitle(record.getString("titulo_tabla")),
     escalaItems: parseJsonArray(record, "escala_items"),
     mostrarLeyendaEscala: record.getBool("mostrar_leyenda_escala"),
     requiereDesempenoGeneral: record.getBool("requiere_desempeno_general"),
@@ -1172,7 +1176,7 @@ function issue(c) {
       if (isKindergartenCourse(dao, course)) {
         if (!subjectMeta || !isKindergartenSpecialSubjectCode(subjectMeta.codigoEspecial)) {
           throw new BadRequestError(
-            "En Nivel Inicial el Informe de Ciclo Final corresponde únicamente a Educación Física, Inglés y Educación Musical."
+            "En Nivel Inicial el Informe de Ciclo Final corresponde únicamente a Educación Física, Inglés y Música."
           )
         }
         return

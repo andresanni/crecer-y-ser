@@ -65,7 +65,7 @@ const REPORT_TYPE_META: Record<
   CICLO_FINAL: {
     title: 'Informe Ciclo Final',
     subtitlePrimaria: 'Aplica a todas las áreas especiales del curso.',
-    subtitleInicial: 'Aplica a Educación Física, Inglés y Educación Musical.',
+    subtitleInicial: 'Aplica a Educación Física, Inglés y Música.',
   },
 };
 
@@ -703,7 +703,7 @@ const ParticipacionEvaluativaEditor: React.FC<ParticipacionEvaluativaEditorProps
         <Text type="secondary" className={styles.cardDescription}>
           {canEditInstances
             ? snapshot.esInicial
-              ? 'Activá o desactivá la participación del alumno en el informe de Ciclo Final. La elección impacta automáticamente en Educación Física, Inglés y Educación Musical.'
+              ? 'Activá o desactivá la participación del alumno en el informe de Ciclo Final. La elección impacta automáticamente en Educación Física, Inglés y Música.'
               : 'Elegí en qué instancias de informes participa el alumno. Cada decisión se aplica automáticamente a todas las materias asociadas a esa instancia.'
             : 'Todas las instancias de informes permanecen activas para alumnos regulares de ciclo completo.'}
         </Text>

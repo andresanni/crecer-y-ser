@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { InformeDocument } from './InformeDocument';
+import { formatMateriaNombreUI } from '../models/informe.model';
 import type { InformeDocumentSnapshot, InformeDocumentSnapshotDatos } from './informeSnapshot.model';
 
 export function RenderInformeDocument({ data }: { data: InformeDocumentSnapshotDatos }) {
@@ -30,8 +31,10 @@ if (import.meta.env.DEV || import.meta.env.VITE_DOCUMENT_RENDER === 'true') {
             : snapshot.datos.tipoInforme === 'PRIMER_CUATRIMESTRE'
               ? 'INFORME 1 CUATRIMESTRE'
               : 'INFORME 1 BIMESTRE';
-        const suffix = snapshot.datos.materia?.etiquetaPdf
-          ? ` - ${snapshot.datos.materia.etiquetaPdf.toUpperCase()}`
+        const rawSubjectLabel = snapshot.datos.materia?.etiquetaPdf || snapshot.datos.materia?.nombre;
+        const formattedSubjectLabel = rawSubjectLabel ? formatMateriaNombreUI(rawSubjectLabel) : '';
+        const suffix = formattedSubjectLabel
+          ? ` - ${formattedSubjectLabel.toUpperCase()}`
           : '';
         document.title = `${snapshot.datos.alumno.apellidos}, ${snapshot.datos.alumno.nombres} - ${prefix}${suffix}`;
       }

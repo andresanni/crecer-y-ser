@@ -7,6 +7,7 @@ import {
   sanitizePdfFilename,
 } from '../../../shared/pdf';
 import type { InformeDocumentSnapshot } from '../documentos/informeSnapshot.model';
+import { formatMateriaNombreUI } from '../models/informe.model';
 
 export { InformePdfError, type InformePdfResult };
 
@@ -35,8 +36,10 @@ export function formatInformePdfBaseName(datos: InformeDocumentSnapshot['datos']
       : datos.tipoInforme === 'PRIMER_CUATRIMESTRE'
         ? 'INFORME 1 CUATRIMESTRE'
         : 'INFORME 1 BIMESTRE';
-  const suffix = datos.materia?.etiquetaPdf
-    ? ` - ${datos.materia.etiquetaPdf.toUpperCase()}`
+  const rawSubjectLabel = datos.materia?.etiquetaPdf || datos.materia?.nombre;
+  const formattedSubjectLabel = rawSubjectLabel ? formatMateriaNombreUI(rawSubjectLabel) : '';
+  const suffix = formattedSubjectLabel
+    ? ` - ${formattedSubjectLabel.toUpperCase()}`
     : '';
   return sanitizePdfFilename(
     `${datos.alumno.apellidos}, ${datos.alumno.nombres} - ${prefix}${suffix}`,
@@ -47,8 +50,10 @@ export function formatInformeZipFilename(datos: InformeDocumentSnapshot['datos']
   if (!datos?.curso) {
     return 'informes.zip';
   }
-  const subjLabel = datos.materia?.etiquetaPdf
-    ? ` - ${datos.materia.etiquetaPdf.toUpperCase()}`
+  const rawSubjectLabel = datos.materia?.etiquetaPdf || datos.materia?.nombre;
+  const formattedSubjectLabel = rawSubjectLabel ? formatMateriaNombreUI(rawSubjectLabel) : '';
+  const subjLabel = formattedSubjectLabel
+    ? ` - ${formattedSubjectLabel.toUpperCase()}`
     : '';
   return `${sanitizePdfFilename(
     `${datos.curso.nombre}${subjLabel} - INFORMES ${datos.ciclo.ano}`,
