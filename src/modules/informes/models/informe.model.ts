@@ -111,8 +111,8 @@ export const formatMateriaNombreUI = (nombre?: string | null): string => {
   }
 
   if (
-    (normalized.includes('musica') || normalized.includes('musical')) &&
-    (normalized.includes('artistica') || normalized.includes('educacion artistica'))
+    normalized.includes('musica') ||
+    normalized.includes('musical')
   ) {
     return 'Música';
   }
