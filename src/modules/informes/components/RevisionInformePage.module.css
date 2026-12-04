@@ -99,54 +99,12 @@
   display: flex;
 }
 
-.studentCard {
-  align-items: center;
-  background: var(--cys-color-bg-container);
-  border: 1px solid var(--cys-color-border-secondary);
-  border-radius: 10px;
-  color: inherit;
-  cursor: pointer;
-  display: flex;
-  font: inherit;
-  height: 100%;
-  justify-content: space-between;
-  min-height: 76px;
-  padding: 12px 14px;
-  text-align: left;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-  width: 100%;
-}
-
-.studentCard:hover {
-  border-color: var(--cys-color-primary-border);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
-  transform: translateY(-1px);
-}
-
-.studentCard:focus-visible {
-  outline: 3px solid var(--cys-color-primary-border);
-  outline-offset: 2px;
-}
-
 .studentIdentity {
   align-items: center;
   display: flex;
   flex: 1 1 auto;
   gap: 12px;
   min-width: 0;
-}
-
-.orderNumber {
-  align-items: center;
-  background: var(--cys-color-primary-bg);
-  border-radius: 8px;
-  color: var(--cys-color-primary-text);
-  display: flex;
-  flex: 0 0 auto;
-  font-weight: 800;
-  height: 38px;
-  justify-content: center;
-  width: 38px;
 }
 
 .studentName {
@@ -156,12 +114,6 @@
   min-width: 0;
 }
 
-.studentNameText {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .studentTags {
   align-items: center;
   display: flex;
@@ -169,48 +121,8 @@
   gap: 5px;
 }
 
-.studentRightSection {
-  align-items: center;
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 10px;
-  margin-left: 12px;
-}
-
-.visadoBadge {
-  align-items: center;
-  border-radius: 8px;
-  display: inline-flex;
-  font-size: 12px;
-  gap: 5px;
-  justify-content: center;
-  line-height: 1.2;
-  min-width: 96px;
-  padding: 5px 10px;
-  white-space: nowrap;
-}
-
-.visadoBadgeApproved {
-  background: #059669;
-  border: 1px solid #059669;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.visadoBadgePending {
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  color: #92400e;
-  font-weight: 600;
-}
-
 .secondaryTag:global(.ant-tag) {
   margin: 0;
-}
-
-.arrow {
-  color: var(--cys-color-primary-text);
-  flex: 0 0 auto;
 }
 
 .excludedSection {
@@ -306,16 +218,5 @@
 
   .content {
     padding: 16px;
-  }
-
-  .studentRightSection {
-    gap: 6px;
-    margin-left: 8px;
-  }
-
-  .visadoBadge {
-    min-width: 82px;
-    padding: 4px 8px;
-    font-size: 11.5px;
   }
 }

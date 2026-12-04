@@ -1,13 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRightOutlined,
   BulbOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
 import { Alert, Button, Card, Col, Empty, Row, Segmented, Tag, Tooltip, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { ReviewStudentCard } from '../../../shared/components/ReviewStudentCard';
 import {
   formatCalificacionBoletinShortLabel,
   type AlumnoInscriptoRow,
@@ -25,8 +23,11 @@ interface RevisionCursoOverviewProps {
   alumnosExcluidos?: AlumnoExcluidoBoletin[];
   visados: number;
   totalBoletines: number;
+  approvalBusy?: boolean;
+  busyApprovalInscripcionId?: string | null;
   actions: React.ReactNode;
   onSelectStudent: (inscripcionId: string) => void;
+  onToggleApproval?: (bulletin: StaffReviewBulletin, approve: boolean) => void | Promise<void>;
   onOpenAsistenciasB4?: () => void;
 }
 
@@ -62,8 +63,11 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
   alumnosExcluidos,
   visados,
   totalBoletines,
+  approvalBusy = false,
+  busyApprovalInscripcionId = null,
   actions,
   onSelectStudent,
+  onToggleApproval,
   onOpenAsistenciasB4,
 }) => {
   const navigate = useNavigate();
@@ -206,74 +210,59 @@ export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({
                 ),
               ].join(' · ');
 
+              const hasTags = totalSugerencias > 0 || readiness.hasDocumentIssues || showPartialAttendanceTag;
+              const approvalState = !bulletin
+                ? 'BLOQUEADO'
+                : isVisado
+                  ? 'VISADO'
+                  : 'PENDIENTE';
+
               return (
                 <Col xs={24} md={12} key={alumno.inscripcionId} className={styles.studentCol}>
-                  <button
-                    type="button"
-                    className={styles.studentCard}
-                    onClick={() => onSelectStudent(alumno.inscripcionId)}
-                  >
-                    <div className={styles.studentIdentity}>
-                      <span className={styles.orderNumber}>
-                        {alumno.numeroOrden || '•'}
-                      </span>
-                      <div className={styles.studentName}>
-                        <Typography.Text strong className={styles.studentNameText}>
-                          {alumno.nombreCompleto}
-                        </Typography.Text>
-                        {(totalSugerencias > 0 || readiness.hasDocumentIssues || showPartialAttendanceTag) && (
-                          <div className={styles.studentTags}>
-                            {totalSugerencias > 0 && (
-                              <Tooltip title={sugerenciasTooltip}>
-                                <span className={styles.suggestionPill}>
-                                  <BulbOutlined />
-                                  <span>
-                                    {totalSugerencias}{' '}
-                                    {totalSugerencias === 1 ? 'sugerencia' : 'sugerencias'}
-                                  </span>
+                  <ReviewStudentCard
+                    orderNumber={alumno.numeroOrden || '•'}
+                    studentName={alumno.nombreCompleto}
+                    tags={
+                      hasTags ? (
+                        <>
+                          {totalSugerencias > 0 && (
+                            <Tooltip title={sugerenciasTooltip}>
+                              <span className={styles.suggestionPill}>
+                                <BulbOutlined />
+                                <span>
+                                  {totalSugerencias}{' '}
+                                  {totalSugerencias === 1 ? 'sugerencia' : 'sugerencias'}
                                 </span>
-                              </Tooltip>
-                            )}
-                            {readiness.hasDocumentIssues && (
-                              <Tag color="warning" className={styles.secondaryTag}>
-                                Faltan datos para PDF
-                              </Tag>
-                            )}
-                            {showPartialAttendanceTag && (
-                              <Tag color="blue" className={styles.secondaryTag}>
-                                Falta asistencia final
-                              </Tag>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <span className={styles.studentRightSection}>
-                      <span
-                        className={`${styles.visadoBadge} ${
-                          isVisado ? styles.visadoBadgeApproved : styles.visadoBadgePending
-                        }`}
-                      >
-                        {isVisado ? (
-                          <>
-                            <CheckCircleOutlined />
-                            <span>Visado</span>
-                          </>
-                        ) : bulletin ? (
-                          <>
-                            <ClockCircleOutlined />
-                            <span>Sin visar</span>
-                          </>
-                        ) : (
-                          <>
-                            <ClockCircleOutlined />
-                            <span>Sin incorporar</span>
-                          </>
-                        )}
-                      </span>
-                      <ArrowRightOutlined className={styles.arrow} />
-                    </span>
-                  </button>
+                              </span>
+                            </Tooltip>
+                          )}
+                          {readiness.hasDocumentIssues && (
+                            <Tag color="warning" className={styles.secondaryTag}>
+                              Faltan datos para PDF
+                            </Tag>
+                          )}
+                          {showPartialAttendanceTag && (
+                            <Tag color="blue" className={styles.secondaryTag}>
+                              Falta asistencia final
+                            </Tag>
+                          )}
+                        </>
+                      ) : undefined
+                    }
+                    approvalState={approvalState}
+                    blockedLabel="Sin incorporar"
+                    blockedTooltip="Actualizá la matrícula de la revisión para incorporar este boletín"
+                    approvalLoading={busyApprovalInscripcionId === alumno.inscripcionId}
+                    approvalDisabled={
+                      !onToggleApproval ||
+                      (approvalBusy && busyApprovalInscripcionId !== alumno.inscripcionId)
+                    }
+                    entityLabel="boletín"
+                    revokeDescription="El boletín volverá a quedar sin visar y los PDFs que incluyan este bimestre dejarán de estar disponibles."
+                    onOpen={() => onSelectStudent(alumno.inscripcionId)}
+                    onApprove={() => (bulletin && onToggleApproval ? onToggleApproval(bulletin, true) : undefined)}
+                    onRevoke={() => (bulletin && onToggleApproval ? onToggleApproval(bulletin, false) : undefined)}
+                  />
                 </Col>
               );
             })}

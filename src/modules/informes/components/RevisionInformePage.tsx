@@ -16,7 +16,6 @@ import {
 } from 'antd';
 import {
   ArrowLeftOutlined,
-  ArrowRightOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   EditOutlined,
@@ -28,6 +27,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { ClientResponseError } from 'pocketbase';
 import { SectionLayout } from '../../../shared/components/SectionLayout';
+import { ReviewStudentCard } from '../../../shared/components/ReviewStudentCard';
 import ui from '../../../shared/styles/ui.module.css';
 import {
   formatDesempenoGeneralShortLabel,
@@ -74,6 +74,7 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
   const [review, setReview] = useState<RevisionInformeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [approvalBusy, setApprovalBusy] = useState(false);
+  const [busyApprovalInscripcionId, setBusyApprovalInscripcionId] = useState<string | null>(null);
   const [detailHasChanges, setDetailHasChanges] = useState(false);
   const [editingTeacherOpen, setEditingTeacherOpen] = useState(false);
   const [batchModalOpen, setBatchModalOpen] = useState(false);
@@ -84,11 +85,21 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
     detailHasChangesRef.current = detailHasChanges;
   }, [detailHasChanges]);
 
-  const fetchReview = useCallback(async (silent = false) => {
+  const fetchReview = useCallback(async (silent = false, force = false) => {
     if (!silent) setLoading(true);
     try {
       const data = await informesService.getRevision(instanciaId);
-      setReview(data);
+      setReview((prev) => {
+        if (
+          !force &&
+          prev &&
+          prev.instancia.id === data.instancia.id &&
+          data.instancia.revision < prev.instancia.revision
+        ) {
+          return prev;
+        }
+        return data;
+      });
     } catch (err) {
       console.error(err);
       if (!silent) {
@@ -219,11 +230,11 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
         review.instancia.revision,
       );
       message.success(`${res.incorporados} alumno(s) incorporado(s) a la revisión`);
-      await fetchReview();
+      await fetchReview(false, true);
     } catch (error) {
       if (error instanceof ClientResponseError && error.status === 409) {
         message.warning('El informe cambió en otra sesión. Se actualizó el listado.');
-        await fetchReview();
+        await fetchReview(false, true);
       } else {
         const msg = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
           ? error.message
@@ -232,6 +243,84 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
       }
     } finally {
       setApprovalBusy(false);
+    }
+  };
+
+  const executeApprovalChange = async (
+    targetReport: InformeRevisionAlumno,
+    approve: boolean,
+    rethrowOnError = false,
+  ) => {
+    if (!review || approvalBusy) return;
+    if (approve && !targetReport.completo) {
+      message.warning('Completá todos los ítems y el desempeño general del alumno antes de visar su informe.');
+      return;
+    }
+    setApprovalBusy(true);
+    setBusyApprovalInscripcionId(targetReport.inscripcionId);
+    try {
+      const res = await informesService.cambiarVisado(
+        instanciaId,
+        targetReport.inscripcionId,
+        review.instancia.revision,
+        targetReport.revisionContenido,
+        approve,
+      );
+      setReview((prev) => {
+        if (!prev || prev.instancia.id !== res.instancia.id) return prev;
+        const nextInformes = prev.informes.map((inf) => {
+          if (inf.inscripcionId !== res.visado.inscripcionId) return inf;
+          const elegiblePorVisado = res.visado.estado === 'VISADO';
+          return {
+            ...inf,
+            estado: res.visado.estado,
+            generacionVisado: res.visado.generacionVisado,
+            revisionContenido: res.visado.revisionContenido,
+            revisionVisada: res.visado.revisionVisada,
+            visadoAt: res.visado.visadoAt,
+            visadoPor: res.visado.visadoPor,
+            elegibilidadPdf: {
+              ...inf.elegibilidadPdf,
+              elegiblePorVisado,
+              elegibleParaPdf: elegiblePorVisado && inf.preparacionDocumental.completa,
+            },
+          };
+        });
+        const nextVisados = nextInformes.filter((inf) => inf.estado === 'VISADO').length;
+        return {
+          ...prev,
+          instancia: res.instancia,
+          informes: nextInformes,
+          visados: nextVisados,
+          etapa:
+            nextInformes.length > 0 &&
+            nextVisados === nextInformes.length &&
+            prev.alumnosSinIncorporar === 0
+              ? 'LISTO_PARA_PDF'
+              : 'REVISION_DIRECTIVA',
+        };
+      });
+      message.success(approve ? 'Informe visado' : 'Visado quitado');
+      void fetchReview(true);
+    } catch (error) {
+      if (error instanceof ClientResponseError && error.status === 409) {
+        message.warning('El informe cambió en otra sesión. Se actualizó el estado.');
+        await fetchReview(true, true);
+      } else if (error instanceof ClientResponseError && error.status === 400) {
+        const serverMessage =
+          typeof error.response?.message === 'string' && error.response.message.trim()
+            ? error.response.message
+            : 'Completá todos los ítems y el desempeño general del alumno antes de visar su informe.';
+        message.warning(serverMessage);
+      } else {
+        message.error('No se pudo actualizar el visado del informe');
+      }
+      if (rethrowOnError) {
+        throw error;
+      }
+    } finally {
+      setApprovalBusy(false);
+      setBusyApprovalInscripcionId(null);
     }
   };
 
@@ -249,30 +338,7 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
         : 'El informe volverá a quedar pendiente de revisión y los PDFs emitidos de este informe dejarán de estar vigentes.',
       okText: approve ? 'Visar' : 'Quitar visado',
       cancelText: 'Cancelar',
-      onOk: async () => {
-        setApprovalBusy(true);
-        try {
-          await informesService.cambiarVisado(
-            instanciaId,
-            selectedStudentReport.inscripcionId,
-            review.instancia.revision,
-            selectedStudentReport.revisionContenido,
-            approve,
-          );
-          message.success(approve ? 'Informe visado' : 'Visado quitado');
-          await fetchReview(true);
-        } catch (error) {
-          if (error instanceof ClientResponseError && error.status === 409) {
-            message.warning('El informe cambió en otra sesión. Se actualizará el estado.');
-            await fetchReview();
-          } else {
-            message.error('No se pudo actualizar el visado del informe');
-          }
-          throw error;
-        } finally {
-          setApprovalBusy(false);
-        }
-      },
+      onOk: () => executeApprovalChange(selectedStudentReport, approve, true),
     });
   };
 
@@ -303,7 +369,7 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
               icon={<ReloadOutlined />}
               disabled={detailHasChanges}
               loading={loading}
-              onClick={() => void fetchReview()}
+              onClick={() => void fetchReview(false, true)}
               aria-label="Actualizar datos"
             />
           </Tooltip>
@@ -498,76 +564,73 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
                   </Empty>
                 ) : (
                   <Row gutter={[12, 12]}>
-                    {filteredInformes.map((inf, idx) => (
-                      <Col xs={24} md={12} key={inf.inscripcionId} className={styles.studentCol}>
-                        <button
-                          type="button"
-                          className={styles.studentCard}
-                          onClick={() => onSelectInscripcion(inf.inscripcionId)}
-                        >
-                          <div className={styles.studentIdentity}>
-                            <span className={styles.orderNumber}>
-                              {inf.numeroOrden ?? idx + 1}
-                            </span>
-                            <div className={styles.studentName}>
-                              <Text strong className={styles.studentNameText}>{inf.nombreCompleto}</Text>
-                              <div className={styles.studentTags}>
-                                {review.plantilla.requiereDesempenoGeneral && inf.desempenoGeneralEtiqueta && (
-                                  <Tooltip title={`Desempeño general: ${inf.desempenoGeneralEtiqueta}`}>
-                                    <span>
-                                      <InformeTonePill
-                                        tone={getGeneralPerformanceTone(inf.desempenoGeneralValor)}
-                                        label={formatDesempenoGeneralShortLabel(
-                                          inf.desempenoGeneralValor,
-                                          inf.desempenoGeneralEtiqueta,
-                                        )}
-                                        compact
-                                      />
-                                    </span>
-                                  </Tooltip>
-                                )}
-                                {inf.semaforo && (
-                                  <SemaforoStudentPills semaforo={inf.semaforo} compact />
-                                )}
-                                <DisonanciaHintBadge disonancias={inf.disonancias} label="Sugerencia" />
-                                {!inf.completo && (
-                                  <Tag color="error" className={styles.secondaryTag}>
-                                    Incompleto ({inf.itemsRespondidos}/{inf.totalItems})
-                                  </Tag>
-                                )}
-                                {!inf.preparacionDocumental.completa && (
-                                  <Tag color="warning" className={styles.secondaryTag}>
-                                    Faltan datos para PDF
-                                  </Tag>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <span className={styles.studentRightSection}>
-                            <span
-                              className={`${styles.visadoBadge} ${
-                                inf.estado === 'VISADO'
-                                  ? styles.visadoBadgeApproved
-                                  : styles.visadoBadgePending
-                              }`}
-                            >
-                              {inf.estado === 'VISADO' ? (
+                    {filteredInformes.map((inf, idx) => {
+                      const hasTags = Boolean(
+                        (review.plantilla.requiereDesempenoGeneral && inf.desempenoGeneralEtiqueta) ||
+                        inf.semaforo ||
+                        (inf.disonancias && inf.disonancias.length > 0) ||
+                        !inf.completo ||
+                        !inf.preparacionDocumental.completa,
+                      );
+                      const approvalState = inf.estado === 'VISADO'
+                        ? 'VISADO'
+                        : inf.completo
+                          ? 'PENDIENTE'
+                          : 'BLOQUEADO';
+
+                      return (
+                        <Col xs={24} md={12} key={inf.inscripcionId} className={styles.studentCol}>
+                          <ReviewStudentCard
+                            orderNumber={inf.numeroOrden ?? idx + 1}
+                            studentName={inf.nombreCompleto}
+                            tags={
+                              hasTags ? (
                                 <>
-                                  <CheckCircleOutlined />
-                                  <span>Visado</span>
+                                  {review.plantilla.requiereDesempenoGeneral && inf.desempenoGeneralEtiqueta && (
+                                    <Tooltip title={`Desempeño general: ${inf.desempenoGeneralEtiqueta}`}>
+                                      <span>
+                                        <InformeTonePill
+                                          tone={getGeneralPerformanceTone(inf.desempenoGeneralValor)}
+                                          label={formatDesempenoGeneralShortLabel(
+                                            inf.desempenoGeneralValor,
+                                            inf.desempenoGeneralEtiqueta,
+                                          )}
+                                          compact
+                                        />
+                                      </span>
+                                    </Tooltip>
+                                  )}
+                                  {inf.semaforo && (
+                                    <SemaforoStudentPills semaforo={inf.semaforo} compact />
+                                  )}
+                                  <DisonanciaHintBadge disonancias={inf.disonancias} label="Sugerencia" />
+                                  {!inf.completo && (
+                                    <Tag color="error" className={styles.secondaryTag}>
+                                      Incompleto ({inf.itemsRespondidos}/{inf.totalItems})
+                                    </Tag>
+                                  )}
+                                  {!inf.preparacionDocumental.completa && (
+                                    <Tag color="warning" className={styles.secondaryTag}>
+                                      Faltan datos para PDF
+                                    </Tag>
+                                  )}
                                 </>
-                              ) : (
-                                <>
-                                  <ClockCircleOutlined />
-                                  <span>Sin visar</span>
-                                </>
-                              )}
-                            </span>
-                            <ArrowRightOutlined className={styles.arrow} />
-                          </span>
-                        </button>
-                      </Col>
-                    ))}
+                              ) : undefined
+                            }
+                            approvalState={approvalState}
+                            blockedLabel="Sin visar"
+                            blockedTooltip="Completá todos los ítems y el desempeño general antes de visar"
+                            approvalLoading={busyApprovalInscripcionId === inf.inscripcionId}
+                            approvalDisabled={approvalBusy && busyApprovalInscripcionId !== inf.inscripcionId}
+                            entityLabel="informe"
+                            revokeDescription="El informe volverá a quedar pendiente y su PDF dejará de estar habilitado."
+                            onOpen={() => onSelectInscripcion(inf.inscripcionId)}
+                            onApprove={() => executeApprovalChange(inf, true)}
+                            onRevoke={() => executeApprovalChange(inf, false)}
+                          />
+                        </Col>
+                      );
+                    })}
                   </Row>
                 )}
 

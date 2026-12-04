@@ -1,5 +1,12 @@
 # Contexto actual de Crecer y Ser
 
+## Visado rápido desde la vista general del curso en Informes y Boletines — 4 de diciembre de 2026
+
+Para aprovechar al máximo los indicadores de paneo general en revisión directiva (`UX-07`), se habilitó el visado y retiro de visado directamente desde cada tarjeta del listado de grado sin necesidad de abrir individualmente al alumno (100% frontend, reutilizando los gateways transaccionales existentes con concurrencia optimista):
+- **Shell visual compartido Nivel 2 (`src/shared/components/ReviewStudentCard.tsx` + `.module.css`)**: reemplaza el marcado duplicado de tarjeta de alumno en Boletines e Informes por un `<article>` semántico con botones nativos independientes (sin botones anidados): la zona izquierda (orden, nombre y etiquetas con tooltips) y el botón `→` abren el detalle del alumno, mientras que la píldora `Sin visar` / `Visado` opera el visado directo.
+- **Interacción rápida y segura**: visar un alumno completo/incorporado requiere **1 clic directo** (sin modal ni restricciones por sugerencias u ítems a observar); quitar el visado desde la tarjeta solicita confirmación mediante `Popconfirm` compacto de Ant Design. Los alumnos incompletos (`!completo` en Informes) o aún no incorporados (`Sin incorporar` en Boletines) conservan una insignia pasiva con tooltip explicativo.
+- **Actualización inmediata sin parpadeo ni pérdida de filtro (`RevisionInformePage.tsx`, `RevisionCursoOverview.tsx`, `PlanillaCalificacionesPage.tsx`)**: tras la respuesta autoritativa de `POST .../visar` o `POST .../retirar-visado` (`{ instancia, visado|boletin }`), el cliente actualiza de inmediato la revisión local, los contadores y la etapa con guarda monotónica contra respuestas fuera de orden y revalidación silenciosa en segundo plano. En `PlanillaCalificacionesPage.tsx` se preserva montado `RevisionCursoOverview` durante recargas en segundo plano para no perder el filtro activo (`Todos` / `Con sugerencias` / `Pendientes de visado`) ni el scroll.
+
 ## Bifurcación de avisos PDF para la 2.ª etapa de asistencias de 4.° bimestre — 2 de diciembre de 2026
 
 Esta mejora forma parte de la particularidad operativa del **4.° bimestre**, cuyo llenado docente se desglosa en **2 etapas** (1.ª etapa: calificaciones, criterios, síntesis conceptual y observaciones; 2.ª etapa: asistencias finales) debido a la falta de tiempo al finalizar las clases, permitiendo que Dirección adelante el visado académico apenas se entregan las notas sin esperar el cierre de asistencias:

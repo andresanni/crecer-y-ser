@@ -1,0 +1,248 @@
+.studentCard {
+  align-items: stretch;
+  background: var(--cys-color-bg-container);
+  border: 1px solid var(--cys-color-border-secondary);
+  border-radius: 10px;
+  display: flex;
+  min-height: 76px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  width: 100%;
+}
+
+.studentCard:has(.openArea:hover, .openArrowButton:hover) {
+  border-color: var(--cys-color-primary-border);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
+  transform: translateY(-1px);
+}
+
+.studentCard:has(.openArea:focus-visible) {
+  outline: 3px solid var(--cys-color-primary-border);
+  outline-offset: 2px;
+}
+
+.openArea {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  font: inherit;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 10px 12px 14px;
+  text-align: left;
+}
+
+.openArea:focus-visible {
+  outline: none;
+}
+
+.orderNumber {
+  align-items: center;
+  background: var(--cys-color-primary-bg);
+  border-radius: 8px;
+  color: var(--cys-color-primary-text);
+  display: flex;
+  flex: 0 0 auto;
+  font-weight: 800;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+
+.studentName {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.studentNameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studentTags {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rightSection {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 8px 12px 8px 6px;
+}
+
+.visadoButton {
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 12px;
+  gap: 5px;
+  justify-content: center;
+  line-height: 1.2;
+  min-block-size: 32px;
+  min-inline-size: 98px;
+  padding: 5px 10px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.visadoButton:focus-visible {
+  outline: 2px solid var(--cys-color-primary);
+  outline-offset: 2px;
+}
+
+.visadoButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.visadoButtonApproved {
+  background: #059669;
+  border: 1px solid #059669;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.16);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.visadoButtonApproved:hover:not(:disabled) {
+  background: #047857;
+  border-color: #047857;
+  box-shadow: 0 2px 6px rgba(4, 120, 87, 0.22);
+}
+
+.visadoButtonPending {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  box-shadow: 0 1px 2px rgba(146, 64, 14, 0.08);
+  color: #92400e;
+  font-weight: 600;
+}
+
+.visadoButtonPending:hover:not(:disabled),
+.visadoButtonPending:focus-visible:not(:disabled) {
+  background: #ecfdf5;
+  border-color: #059669;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.18);
+  color: #047857;
+}
+
+.pendingIconRest {
+  display: inline-flex;
+}
+
+.pendingIconHover {
+  display: none;
+}
+
+.visadoButtonPending:hover:not(:disabled) .pendingIconRest,
+.visadoButtonPending:focus-visible:not(:disabled) .pendingIconRest {
+  display: none;
+}
+
+.visadoButtonPending:hover:not(:disabled) .pendingIconHover,
+.visadoButtonPending:focus-visible:not(:disabled) .pendingIconHover {
+  display: inline-flex;
+}
+
+.visadoBadgeStatic {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-size: 12px;
+  gap: 5px;
+  justify-content: center;
+  line-height: 1.2;
+  min-block-size: 32px;
+  min-inline-size: 98px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.visadoBadgeBlocked {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.openArrowButton {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--cys-color-primary-text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  min-block-size: 32px;
+  min-inline-size: 32px;
+  padding: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.studentCard:has(.openArea:hover, .openArrowButton:hover) .openArrowButton {
+  background: var(--cys-color-primary-bg);
+  transform: translateX(2px);
+}
+
+.openArrowButton:focus-visible {
+  outline: 2px solid var(--cys-color-primary);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .visadoButton {
+    min-block-size: 38px;
+  }
+
+  .openArrowButton {
+    min-block-size: 38px;
+    min-inline-size: 36px;
+  }
+}
+
+@media (max-width: 575px) {
+  .openArea {
+    gap: 10px;
+    padding: 10px 8px 10px 12px;
+  }
+
+  .rightSection {
+    gap: 4px;
+    padding: 8px 10px 8px 4px;
+  }
+
+  .visadoButton,
+  .visadoBadgeStatic {
+    font-size: 11.5px;
+    min-inline-size: 86px;
+    padding: 4px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studentCard,
+  .visadoButton,
+  .openArrowButton {
+    transition: none;
+  }
+
+  .studentCard:has(.openArea:hover, .openArrowButton:hover),
+  .studentCard:has(.openArea:hover, .openArrowButton:hover) .openArrowButton {
+    transform: none;
+  }
+}

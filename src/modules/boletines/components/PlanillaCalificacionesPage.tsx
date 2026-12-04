@@ -35,6 +35,7 @@ import {
   getStaffGradebookReview,
   getStaffGradebookWorkflow,
   synchronizeStaffReviewEnrollments,
+  type StaffReviewBulletin,
   type StaffReviewDto,
 } from '../services/gradebookDataSource.service';
 import type { Curso } from '../../inscripciones/models/inscripcion.model';
@@ -99,6 +100,7 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
   const [reviewSnapshot, setReview] = useState<StaffReviewDto | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [approvalBusy, setApprovalBusy] = useState(false);
+  const [busyApprovalInscripcionId, setBusyApprovalInscripcionId] = useState<string | null>(null);
   const [batchScope, setBatchScope] = useState<string | null>(null);
   const currentBatchScope = `${selectedCursoId}:${selectedPeriodoId}`;
   const realtimeWorkflow = useGradebookConcurrencyStore((state) => (
@@ -283,7 +285,19 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
       setReviewLoading(true);
       try {
         const data = await getStaffGradebookReview(selectedCursoId, selectedPeriodoId);
-        if (active) { setReview(data); setReviewWorkflowKey(reviewReadKey); }
+        if (active) {
+          setReview((prev) => {
+            if (
+              prev &&
+              prev.instancia.id === data.instancia.id &&
+              data.instancia.revision < prev.instancia.revision
+            ) {
+              return prev;
+            }
+            return data;
+          });
+          setReviewWorkflowKey(reviewReadKey);
+        }
       } catch (error) {
         if (active) {
           console.error(error);
@@ -353,7 +367,7 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
   };
 
   const handleSelectStudent = (inscripcionId: string) => {
-    if (!review?.boletines.some((item) => item.inscripcionId === inscripcionId)) {
+    if (!visibleReview?.boletines.some((item) => item.inscripcionId === inscripcionId)) {
       message.warning('Actualizá la matrícula de la revisión antes de abrir este boletín.');
       return;
     }
@@ -362,13 +376,14 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
   };
 
   const handleSyncEnrollments = async () => {
-    if (!review || !selectedCursoId || !selectedPeriodoId) return;
+    const activeReview = review || visibleReview;
+    if (!activeReview || !selectedCursoId || !selectedPeriodoId) return;
     setApprovalBusy(true);
     try {
       const result = await synchronizeStaffReviewEnrollments(
         selectedCursoId,
         selectedPeriodoId,
-        review.instancia.revision,
+        activeReview.instancia.revision,
       );
       handleSaveSuccess(result.instancia.revision);
       setReloadCounter((value) => value + 1);
@@ -407,6 +422,75 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
     const params = new URLSearchParams({ curso: selectedCursoId, periodo: targets[0].id, inscripcion: reviewInscripcionId, volverPeriodo: searchParams.get('volverPeriodo') || selectedPeriodoId });
     navigate(`/app/boletines/calificaciones?${params}`);
   };
+  const executeBulletinApproval = async (
+    targetBulletin: StaffReviewBulletin,
+    approve: boolean,
+    rethrowOnError = false,
+  ) => {
+    const activeReview = review || visibleReview;
+    if (!activeReview || !selectedPeriodoId || approvalBusy) return;
+    setApprovalBusy(true);
+    setBusyApprovalInscripcionId(targetBulletin.inscripcionId);
+    try {
+      const result = await changeStaffBulletinApproval(
+        targetBulletin.inscripcionId,
+        selectedPeriodoId,
+        activeReview.instancia.revision,
+        targetBulletin.revisionContenido,
+        approve,
+      );
+      setReview((prev) => {
+        if (!prev || prev.instancia.id !== result.instancia.id) return prev;
+        const nextBoletines = prev.boletines.map((item) => {
+          if (item.inscripcionId !== result.boletin.inscripcionId) return item;
+          return {
+            ...item,
+            estado: result.boletin.estado,
+            generacionVisado: result.boletin.generacionVisado,
+            revisionContenido: result.boletin.revisionContenido,
+            revisionVisada: result.boletin.revisionVisada,
+            visadoAt: result.boletin.visadoAt,
+            visadoPor: result.boletin.visadoPor,
+          };
+        });
+        const nextVisados = nextBoletines.filter((item) => item.estado === 'VISADO').length;
+        return {
+          ...prev,
+          instancia: result.instancia,
+          boletines: nextBoletines,
+          visados: nextVisados,
+          etapa:
+            nextBoletines.length > 0 &&
+            nextVisados === nextBoletines.length &&
+            prev.alumnosSinIncorporar === 0
+              ? 'LISTO_PARA_PDF'
+              : 'REVISION_DIRECTIVA',
+        };
+      });
+      handleSaveSuccess(result.instancia.revision);
+      message.success(approve ? 'Boletín visado' : 'Visado quitado');
+    } catch (error) {
+      if (error instanceof ClientResponseError && error.status === 409) {
+        message.warning('El curso cambió en otra sesión. Se actualizará el estado antes de continuar.');
+        setReloadCounter((value) => value + 1);
+      } else if (error instanceof ClientResponseError && error.status === 400) {
+        const serverMessage =
+          typeof error.response?.message === 'string' && error.response.message.trim()
+            ? error.response.message
+            : 'El boletín del alumno todavía está incompleto. Abrilo para completarlo antes de visar.';
+        message.warning(serverMessage);
+      } else {
+        message.error('No se pudo actualizar el visado');
+      }
+      if (rethrowOnError) {
+        throw error;
+      }
+    } finally {
+      setApprovalBusy(false);
+      setBusyApprovalInscripcionId(null);
+    }
+  };
+
   const handleApproval = () => {
     if (!selectedBulletin || !selectedPeriodoId || !review || detailHasChanges || reviewLoading || approvalBusy) return;
     const approve = selectedBulletin.estado !== 'VISADO';
@@ -416,30 +500,7 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
         ? 'Confirmás que revisaste el boletín completo. Una corrección posterior retirará automáticamente el visado.'
         : 'El boletín volverá a quedar sin visar. Los PDFs de este alumno que incluyan este bimestre dejarán de estar disponibles.',
       okText: approve ? 'Visar' : 'Quitar visado',
-      onOk: async () => {
-        setApprovalBusy(true);
-        try {
-          const result = await changeStaffBulletinApproval(
-            selectedBulletin.inscripcionId,
-            selectedPeriodoId,
-            review.instancia.revision,
-            selectedBulletin.revisionContenido,
-            approve,
-          );
-          handleSaveSuccess(result.instancia.revision);
-          message.success(approve ? 'Boletín visado' : 'Visado quitado');
-        } catch (error) {
-          if (error instanceof ClientResponseError && error.status === 409) {
-            message.warning('El curso cambió en otra sesión. Se actualizará el estado antes de continuar.');
-            setReloadCounter((value) => value + 1);
-          } else {
-            message.error('No se pudo actualizar el visado');
-          }
-          throw error;
-        } finally {
-          setApprovalBusy(false);
-        }
-      },
+      onOk: () => executeBulletinApproval(selectedBulletin, approve, true),
     });
   };
 
@@ -510,11 +571,11 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
             cursoNombre={selectedCurso ? `${selectedCurso.nombre} · ${selectedCurso.turno}` : 'Curso'}
             periodoNombre={selectedPeriodo?.nombre || 'Período escolar'}
           />
-          {review && review.alumnosSinIncorporar > 0 && (
+          {visibleReview && visibleReview.alumnosSinIncorporar > 0 && (
             <Alert
               type="warning"
               showIcon
-              title={`${review.alumnosSinIncorporar} alumno(s) ingresaron después de la entrega`}
+              title={`${visibleReview.alumnosSinIncorporar} alumno(s) ingresaron después de la entrega`}
               description="Incorporalos a la revisión para completar sus boletines sin modificar los visados existentes."
               action={<Button loading={approvalBusy} onClick={() => void handleSyncEnrollments()}>Actualizar matrícula</Button>}
             />
@@ -587,11 +648,11 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
               title="Este boletín no está disponible en la revisión actual"
               action={<Button onClick={() => setReviewInscripcionId(null)}>Volver al listado</Button>}
             />
-          ) : reviewLoading ? (
+          ) : !visibleReview && reviewLoading ? (
             <Card className={ui.loadingPanel}>
               <Spin description="Consultando boletines entregados..." />
             </Card>
-          ) : !review ? (
+          ) : !visibleReview ? (
             <Alert
               type="error"
               showIcon
@@ -601,12 +662,15 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
           ) : (
             <RevisionCursoOverview
               alumnos={reviewStudents}
-              boletines={review.boletines}
-              alumnosExcluidos={review.alumnosExcluidos}
-              visados={review.visados}
-              totalBoletines={review.totalBoletines}
-              actions={<Button disabled={reviewLoading || approvalBusy} onClick={() => setBatchScope(currentBatchScope)}>Generar PDFs del curso</Button>}
+              boletines={visibleReview.boletines}
+              alumnosExcluidos={visibleReview.alumnosExcluidos}
+              visados={visibleReview.visados}
+              totalBoletines={visibleReview.totalBoletines}
+              approvalBusy={approvalBusy}
+              busyApprovalInscripcionId={busyApprovalInscripcionId}
+              actions={<Button disabled={approvalBusy} onClick={() => setBatchScope(currentBatchScope)}>Generar PDFs del curso</Button>}
               onSelectStudent={handleSelectStudent}
+              onToggleApproval={(bulletin, approve) => executeBulletinApproval(bulletin, approve)}
               onOpenAsistenciasB4={openFinalAttendanceB4}
             />
           )}

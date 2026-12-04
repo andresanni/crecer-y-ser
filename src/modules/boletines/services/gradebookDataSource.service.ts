@@ -29,6 +29,20 @@ interface StaffSaveDto {
   instancia: StaffWorkflowStateDto;
 }
 
+export interface StaffApprovalDto {
+  inscripcionId: string;
+  estado: 'PENDIENTE_REVISION' | 'VISADO';
+  generacionVisado: number;
+  revisionContenido: number;
+  revisionVisada: number | null;
+  visadoAt: string | null;
+  visadoPor: string | null;
+}
+
+export interface StaffApprovalResponseDto extends StaffSaveDto {
+  boletin: StaffApprovalDto;
+}
+
 export interface DocumentPreparation {
   completa: boolean;
   alumnoId: string;
@@ -279,7 +293,7 @@ export const changeStaffBulletinApproval = async (
   expectedRevision: number,
   expectedContentRevision: number,
   approve: boolean,
-): Promise<StaffSaveDto> => pb.send<StaffSaveDto>(
+): Promise<StaffApprovalResponseDto> => pb.send<StaffApprovalResponseDto>(
   `/api/cys/directivo/boletines/${inscripcionId}/${approve ? 'visar' : 'retirar-visado'}`,
   {
     method: 'POST',
