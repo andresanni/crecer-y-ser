@@ -1593,10 +1593,10 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
               }
               if (chips.length === 0) return null;
               return (
-                <span className={styles.historyChipsGroup}>
+                <span className={`${styles.historyChipsGroup} notranslate`} translate="no">
                   {chips.map((chip) => (
                     <Tooltip key={chip.bimestre} title={`${chip.periodoNombre}: ${chip.etiqueta}`}>
-                      <span className={styles.historyChip}>
+                      <span className={`${styles.historyChip} notranslate`} translate="no">
                         <span className={styles.historyTerm}>B{chip.bimestre}</span>
                         <span className={styles.historyGrade}>{chip.shortLabel}</span>
                       </span>
@@ -1620,7 +1620,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
               }
               if (chips.length === 0) return null;
               return (
-                <span className={styles.ppiHistoryGroup}>
+                <span className={`${styles.ppiHistoryGroup} notranslate`} translate="no">
                   {chips.map((chip) => (
                     <Tooltip
                       key={chip.bimestre}
@@ -1629,7 +1629,8 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                       <span
                         className={`${styles.ppiHistoryChip} ${
                           chip.ppi ? styles.ppiHistoryChipYes : styles.ppiHistoryChipNo
-                        }`}
+                        } notranslate`}
+                        translate="no"
                       >
                         <span>B{chip.bimestre}</span>
                         <span>{chip.ppi ? 'Sí' : 'No'}</span>
