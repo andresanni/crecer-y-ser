@@ -1,9 +1,13 @@
 import { AlumnoFilters } from './AlumnoFilters';
 import ui from '../../../shared/styles/ui.module.css';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
+import {
+  CourseBadge,
+  DataTableCard,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Table,
   Typography,
   Button,
   Space,
@@ -45,13 +49,12 @@ import {
   type EstadoInscripcion,
 } from '../../inscripciones/models/inscripcion.model';
 import {
-  getCourseVisualConfig,
   compareGrados,
   GRADE_PALETTE,
   KINDERGARTEN_PALETTE,
   type CourseFilterKey,
   type SchoolLevelFilter,
-} from '../utils/gradeColors';
+} from '../../../shared/utils/courseVisuals';
 import { getAvatarGradient } from '../../../theme';
 
 const { Title, Text } = Typography;
@@ -481,75 +484,28 @@ export const AlumnoList: React.FC = () => {
       key: 'curso',
       width: 220,
       sorter: (a, b) => compareGrados(a.cursoNombre, b.cursoNombre),
-      render: (_, record) => {
-        const config = getCourseVisualConfig(record.cursoNombre, record.nivelNombre);
-        if (!record.cursoNombre) {
-          return (
-            <Tag
-              style={{
-                borderRadius: 6,
-                fontSize: 12,
-                color: 'var(--cys-color-text-secondary)',
-                background: 'var(--cys-color-fill-tertiary)',
-                border: '1px solid var(--cys-color-border-secondary)',
-              }}
-            >
-              Sin Grado
+      render: (_, record) => (
+        <Space size={6} wrap>
+          <CourseBadge
+            courseName={record.cursoNombre}
+            levelName={record.nivelNombre}
+            format="raw"
+            showDot={Boolean(record.cursoNombre)}
+          />
+          {record.modalidadJornada && (
+            <Tag color="blue" className={ui.strongTag}>
+              {formatModalidadJornada(record.modalidadJornada)}
             </Tag>
-          );
-        }
-        return (
-          <Space size={6} wrap>
-            <Tag
-              style={{
-                borderRadius: 8,
-                padding: '3px 10px',
-                fontWeight: 700,
-                fontSize: 12,
-                color: config.textColor,
-                background: config.bgColor,
-                border: `1px solid ${config.borderColor}`,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  backgroundColor: config.textColor,
-                  display: 'inline-block',
-                  boxShadow: `0 0 0 2px ${config.bgColor}`,
-                }}
-              />
-              <span>{record.cursoNombre}</span>
-            </Tag>
-            {record.modalidadJornada && (
-              <Tag
-                style={{
-                  borderRadius: 6,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: 'var(--cys-color-primary-text)',
-                  background: 'var(--cys-color-primary-bg)',
-                  border: '1px solid var(--cys-color-primary-border)',
-                }}
-              >
-                {formatModalidadJornada(record.modalidadJornada)}
+          )}
+          {record.esAltaTardia && (
+            <Tooltip title="Alta Tardía en este ciclo">
+              <Tag color="gold" className={ui.statusTag}>
+                A.T.
               </Tag>
-            )}
-            {record.esAltaTardia && (
-              <Tooltip title="Alta Tardía en este ciclo">
-                <Tag color="gold" style={{ borderRadius: 6, fontSize: 11, fontWeight: 700, margin: 0 }}>
-                  A.T.
-                </Tag>
-              </Tooltip>
-            )}
-          </Space>
-        );
-      },
+            </Tooltip>
+          )}
+        </Space>
+      ),
     },
     {
       title: 'Legajo',
@@ -672,7 +628,6 @@ export const AlumnoList: React.FC = () => {
               { label: 'Tabla', value: 'table', icon: <UnorderedListOutlined /> },
               { label: 'Tarjetas', value: 'grid', icon: <AppstoreOutlined /> },
             ]}
-            style={{ fontWeight: 500 }}
           />
           <Button
             type="primary"
@@ -716,62 +671,53 @@ export const AlumnoList: React.FC = () => {
       )}
 
       {viewMode === 'table' ? (
-        <Card className="students-card">
-          <Table
-            className="students-table"
-            columns={columns}
-            dataSource={displayedAlumnos}
-            rowKey="id"
-            loading={loading}
-            scroll={{ x: 750 }}
-            rowSelection={{
-              selectedRowKeys,
-              onChange: (keys) => setSelectedRowKeys(keys),
-            }}
-            onRow={(record) => ({
-              onClick: () => handleOpenDetail(record),
-              style: { cursor: 'pointer' },
-            })}
-            locale={{
-              emptyText: (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={getEmptyDescription()}
-                >
-                  <Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-                    Registrar primer alumno
-                  </Button>
-                </Empty>
-              ),
-            }}
-            pagination={{
-              current: currentPage,
-              pageSize: 50,
-              total: totalItems,
-              onChange: (page) => setCurrentPage(page),
-              showSizeChanger: false,
-              showTotal: (total) => (
-                <Text type="secondary" style={{ fontSize: 13 }}>
-                  Total: <strong>{total}</strong> registros
-                </Text>
-              ),
-            }}
-          />
-        </Card>
-      ) : (
-        <div>
-          {displayedAlumnos.length === 0 && !loading ? (
-            <Card className="students-card">
+        <DataTableCard<Alumno>
+          columns={columns}
+          dataSource={displayedAlumnos}
+          rowKey="id"
+          loading={loading}
+          scroll={{ x: 750 }}
+          rowSelection={{
+            selectedRowKeys,
+            onChange: (keys) => setSelectedRowKeys(keys),
+          }}
+          onRow={(record) => ({
+            onClick: () => handleOpenDetail(record),
+            style: { cursor: 'pointer' },
+          })}
+          locale={{
+            emptyText: (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 description={getEmptyDescription()}
-              />
-            </Card>
+              >
+                <Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
+                  Registrar primer alumno
+                </Button>
+              </Empty>
+            ),
+          }}
+          pagination={{
+            current: currentPage,
+            pageSize: 50,
+            total: totalItems,
+            onChange: (page) => setCurrentPage(page),
+            showSizeChanger: false,
+            showTotal: (total) => (
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                Total: <strong>{total}</strong> registros
+              </Text>
+            ),
+          }}
+        />
+      ) : (
+        <div>
+          {displayedAlumnos.length === 0 && !loading ? (
+            <StatePanel variant="empty" description={getEmptyDescription()} />
           ) : (
             <Row gutter={[16, 16]}>
               {displayedAlumnos.map((alumno) => {
                 const initials = `${alumno.apellidos.charAt(0)}${alumno.nombres.charAt(0)}`.toUpperCase();
-                const courseConfig = getCourseVisualConfig(alumno.cursoNombre, alumno.nivelNombre);
                 const isBaja = alumno.estadoInscripcion === 'Baja';
 
                 return (
@@ -821,38 +767,13 @@ export const AlumnoList: React.FC = () => {
                             </Tag>
                           )}
                           <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
-                            {alumno.cursoNombre ? (
-                              <Tag
-                                style={{
-                                  borderRadius: 8,
-                                  padding: '2px 8px',
-                                  fontWeight: 700,
-                                  fontSize: 12,
-                                  color: courseConfig.textColor,
-                                  background: courseConfig.bgColor,
-                                  border: `1px solid ${courseConfig.borderColor}`,
-                                  margin: 0,
-                                }}
-                              >
-                                {alumno.cursoNombre}
-                              </Tag>
-                            ) : (
-                              <Tag style={{ borderRadius: 6, fontSize: 11, margin: 0, color: 'var(--cys-color-text-secondary)' }}>
-                                Sin Grado
-                              </Tag>
-                            )}
+                            <CourseBadge
+                              courseName={alumno.cursoNombre}
+                              levelName={alumno.nivelNombre}
+                              format="raw"
+                            />
                             {alumno.modalidadJornada && (
-                              <Tag
-                                style={{
-                                  borderRadius: 6,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  color: 'var(--cys-color-primary-text)',
-                                  background: 'var(--cys-color-primary-bg)',
-                                  border: '1px solid var(--cys-color-primary-border)',
-                                  margin: 0,
-                                }}
-                              >
+                              <Tag color="blue" className={ui.strongTag}>
                                 {formatModalidadJornada(alumno.modalidadJornada)}
                               </Tag>
                             )}
@@ -862,7 +783,7 @@ export const AlumnoList: React.FC = () => {
                           </Tag>
                           {alumno.esAltaTardia && (
                             <Tooltip title="Alta Tardía en este ciclo">
-                              <Tag color="gold" style={{ margin: 0, borderRadius: 6, fontSize: 11, fontWeight: 700 }}>
+                              <Tag color="gold" className={ui.statusTag}>
                                 A.T.
                               </Tag>
                             </Tooltip>
@@ -903,7 +824,7 @@ export const AlumnoList: React.FC = () => {
                             type="default"
                             icon={<EyeOutlined className={ui.primary} />}
                             onClick={() => handleOpenDetail(alumno)}
-                            style={{ flex: 1, borderRadius: 8, fontWeight: 600, color: 'var(--cys-color-primary-text)' }}
+                            style={{ flex: 1 }}
                           >
                             Ver Ficha
                           </Button>
@@ -916,7 +837,6 @@ export const AlumnoList: React.FC = () => {
                                   setBajaModalAlumno(alumno);
                                   setIsBajaModalVisible(true);
                                 }}
-                                style={{ borderRadius: 8 }}
                               />
                             </Tooltip>
                           )}

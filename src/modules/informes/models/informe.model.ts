@@ -1,4 +1,4 @@
-import { compareGrados, isKindergartenCourse } from '../../alumnos/utils/gradeColors';
+import { compareGrados, isKindergartenCourse } from '../../../shared/utils/courseVisuals';
 
 export type TipoInforme = 'CICLO_FINAL' | 'PRIMER_CUATRIMESTRE' | 'PRIMER_BIMESTRE';
 

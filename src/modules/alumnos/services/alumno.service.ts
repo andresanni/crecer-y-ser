@@ -1,7 +1,7 @@
 import pb from '../../../core/pocketbase';
 import { alumnoAdapter, type Alumno, type AlumnoRecord } from '../models/alumno.model';
 import type { EstadoInscripcion, ModalidadJornada } from '../../inscripciones/models/inscripcion.model';
-import type { CourseFilterKey, GradeNumber, SchoolLevelFilter } from '../utils/gradeColors';
+import type { CourseFilterKey, GradeNumber, SchoolLevelFilter } from '../../../shared/utils/courseVisuals';
 import { cursadaService, type TipoInformeEvaluacion } from '../../inscripciones/services/cursada.service';
 
 const COLLECTION_NAME = 'alumnos';

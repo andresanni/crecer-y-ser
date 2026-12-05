@@ -9,7 +9,6 @@ import {
   Row,
   Segmented,
   Space,
-  Spin,
   Tag,
   Tooltip,
   Typography,
@@ -20,15 +19,18 @@ import {
   ClockCircleOutlined,
   EditOutlined,
   FileTextOutlined,
-  ReloadOutlined,
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ClientResponseError } from 'pocketbase';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
-import { ReviewStudentCard } from '../../../shared/components/ReviewStudentCard';
-import ui from '../../../shared/styles/ui.module.css';
+import {
+  ContextBanner,
+  RefreshSyncButton,
+  ReviewStudentCard,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import {
   formatDesempenoGeneralShortLabel,
   formatMateriaNombreUI,
@@ -364,22 +366,17 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
               PDFs del curso
             </Button>
           )}
-          <Tooltip title="Actualizar datos">
-            <Button
-              icon={<ReloadOutlined />}
-              disabled={detailHasChanges}
-              loading={loading}
-              onClick={() => void fetchReview(false, true)}
-              aria-label="Actualizar datos"
-            />
-          </Tooltip>
+          <RefreshSyncButton
+            disabled={detailHasChanges}
+            loading={loading}
+            tooltip="Actualizar datos"
+            onClick={() => void fetchReview(false, true)}
+          />
         </Space>
       }
     >
       {loading && !review ? (
-        <Card className={ui.loadingPanel}>
-          <Spin size="large" description="Cargando revisión del informe..." />
-        </Card>
+        <StatePanel variant="loading" description="Cargando revisión del informe..." />
       ) : !review ? (
         <Alert
           type="error"
@@ -389,36 +386,31 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
         />
       ) : (
         <>
-          <div className={styles.headerBanner}>
-            <div className={styles.headerIdentity}>
-              <span className={styles.iconBox} aria-hidden="true">
-                <TeamOutlined />
-              </span>
-              <div className={styles.headerTextGroup}>
-                <Typography.Title level={4} className={styles.title}>
-                  {review.curso.nombre} · {review.curso.turno}
-                  {review.materia ? ` — ${formatMateriaNombreUI(review.materia.nombre)}` : ''}
-                </Typography.Title>
-                <Typography.Text type="secondary" className={styles.subtitle}>
-                  {tipoMeta?.tituloCorto || review.instancia.tipoInforme} · Ciclo {review.ciclo.ano}
-                </Typography.Text>
+          <ContextBanner
+            icon={<TeamOutlined />}
+            title={
+              <>
+                {review.curso.nombre} · {review.curso.turno}
+                {review.materia ? ` — ${formatMateriaNombreUI(review.materia.nombre)}` : ''}
+              </>
+            }
+            subtitle={`${tipoMeta?.tituloCorto || review.instancia.tipoInforme} · Ciclo ${review.ciclo.ano}`}
+            extra={
+              <div className={styles.teacherMeta}>
+                <Tag icon={<UserOutlined />} color="blue" style={{ margin: 0, fontWeight: 600 }}>
+                  Docente: {teacherFullName}
+                </Tag>
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  disabled={detailHasChanges}
+                  onClick={() => setEditingTeacherOpen(true)}
+                >
+                  Editar docente
+                </Button>
               </div>
-            </div>
-
-            <div className={styles.teacherMeta}>
-              <Tag icon={<UserOutlined />} color="blue" style={{ margin: 0, fontWeight: 600 }}>
-                Docente: {teacherFullName}
-              </Tag>
-              <Button
-                size="small"
-                icon={<EditOutlined />}
-                disabled={detailHasChanges}
-                onClick={() => setEditingTeacherOpen(true)}
-              >
-                Editar docente
-              </Button>
-            </div>
-          </div>
+            }
+          />
 
           {review.alumnosSinIncorporar > 0 && (
             <Alert

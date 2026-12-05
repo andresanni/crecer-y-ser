@@ -5,7 +5,7 @@ import {
 } from '@ant-design/icons';
 import { Alert, Button, Card, Col, Empty, Row, Segmented, Tag, Tooltip, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { ReviewStudentCard } from '../../../shared/components/ReviewStudentCard';
+import { ContextBanner, ReviewStudentCard } from '../../../shared/ui';
 import {
   formatCalificacionBoletinShortLabel,
   type AlumnoInscriptoRow,
@@ -40,21 +40,11 @@ export const RevisionCursoHeader: React.FC<RevisionCursoHeaderProps> = ({
   cursoNombre,
   periodoNombre,
 }) => (
-  <div className={styles.headerBanner}>
-    <div className={styles.headerIdentity}>
-      <span className={styles.iconBox} aria-hidden="true">
-        <TeamOutlined />
-      </span>
-      <div className={styles.headerTextGroup}>
-        <Typography.Title level={4} className={styles.title}>
-          {cursoNombre}
-        </Typography.Title>
-        <Typography.Text type="secondary" className={styles.subtitle}>
-          {periodoNombre}
-        </Typography.Text>
-      </div>
-    </div>
-  </div>
+  <ContextBanner
+    icon={<TeamOutlined />}
+    title={cursoNombre}
+    subtitle={periodoNombre}
+  />
 );
 
 export const RevisionCursoOverview: React.FC<RevisionCursoOverviewProps> = ({

@@ -29,7 +29,7 @@ import { useModalSessionKey } from '../../../shared/hooks/useModalSessionKey';
 import { FormModal } from '../../../shared/components/FormModal';
 import { focusFirstFormError } from '../../../shared/utils/formValidation';
 import ui from '../../../shared/styles/ui.module.css';
-import { getGradeColorConfig } from '../../alumnos/utils/gradeColors';
+import { getGradeColorConfig } from '../../../shared/utils/courseVisuals';
 import {
   compareCursosInforme,
   formatMateriaNombreUI,

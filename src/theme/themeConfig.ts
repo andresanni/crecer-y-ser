@@ -48,9 +48,13 @@ export const getAntdTheme = (): ThemeConfig => {
       Table: {
         headerBg: BRAND_COLORS.slate[50],
         headerColor: BRAND_COLORS.slate[600],
-        rowHoverBg: '#eff6ff',
+        headerSplitColor: 'transparent',
+        rowHoverBg: BRAND_COLORS.vibrantBlue.subtle,
+        borderColor: BRAND_COLORS.slate[100],
         colorBgContainer: '#ffffff',
         borderRadius: 12,
+        cellPaddingBlock: 14,
+        cellPaddingInline: 16,
       },
       Input: {
         controlHeightLG: 46,

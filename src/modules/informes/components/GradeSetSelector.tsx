@@ -5,7 +5,7 @@ import {
   ExclamationCircleOutlined,
   LinkOutlined,
 } from '@ant-design/icons';
-import { getGradeColorConfig } from '../../alumnos/utils/gradeColors';
+import { getGradeColorConfig } from '../../../shared/utils/courseVisuals';
 import {
   compareCursosInforme,
   isInicialCursoInforme,

@@ -1,26 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  App,
-  Button,
-  Card,
-  Progress,
-  Space,
-  Spin,
-  Table,
-  Tag,
-  Typography,
-} from 'antd';
-import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  ExclamationCircleOutlined,
-  EyeOutlined,
-  LinkOutlined,
-  PauseCircleOutlined,
-} from '@ant-design/icons';
+import { Alert, App, Button, Space, Typography } from 'antd';
+import { EyeOutlined, LinkOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { getGradeColorConfig } from '../../alumnos/utils/gradeColors';
+import ui from '../../../shared/styles/ui.module.css';
+import {
+  CourseBadge,
+  DataTableCard,
+  ProgressCell,
+  StageTag,
+  StatePanel,
+  type CanonicalWorkflowStage,
+} from '../../../shared/ui';
 import { asistenciasB4Service } from '../services/asistenciasB4.service';
 import type { CursoAsistenciaB4Etapa } from '../models/asistenciasB4.model';
 import { GestorEnlacesAsistenciasB4Modal } from './GestorEnlacesAsistenciasB4Modal';
@@ -32,6 +22,24 @@ interface AsistenciasB4DashboardProps {
   openModalSignal?: number;
   onLoadingChange?: (loading: boolean) => void;
 }
+
+const resolveAsistenciaStage = (
+  etapa: CursoAsistenciaB4Etapa['etapa'],
+): { stage: CanonicalWorkflowStage; label?: string } => {
+  if (etapa === 'COMPLETADO') {
+    return { stage: 'COMPLETADO' };
+  }
+  if (etapa === 'CONTROL_DIRECTIVO') {
+    return { stage: 'CONTROL_DIRECTIVO', label: 'Faltan alumnos' };
+  }
+  if (etapa === 'CARGA_DOCENTE') {
+    return { stage: 'CARGA_DOCENTE' };
+  }
+  if (etapa === 'CARGA_PAUSADA') {
+    return { stage: 'CARGA_PAUSADA' };
+  }
+  return { stage: 'PENDIENTE_EMISION' };
+};
 
 export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
   periodoId,
@@ -107,47 +115,22 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
       title: 'GRADO',
       dataIndex: 'cursoNombre',
       key: 'cursoNombre',
-      width: '16%',
-      render: (name: string) => {
-        const cfg = getGradeColorConfig(name);
-        return (
-          <Tag
-            style={{
-              backgroundColor: cfg.bgColor,
-              color: cfg.textColor,
-              borderColor: cfg.borderColor,
-              fontWeight: 700,
-              fontSize: 13,
-              padding: '3px 10px',
-              borderRadius: 8,
-            }}
-          >
-            {name}
-          </Tag>
-        );
-      },
+      width: '14%',
+      render: (name: string) => <CourseBadge courseName={name} format="compact" />,
     },
     {
       title: 'CARGA DE ASISTENCIAS',
       key: 'avance',
-      width: '28%',
+      width: '30%',
       render: (_, row) => (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <Typography.Text strong style={{ fontSize: 12.5 }}>
-              {row.alumnosCargados} / {row.totalAlumnos} alumnos
-            </Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {row.porcentaje}%
-            </Typography.Text>
-          </div>
-          <Progress
-            percent={row.porcentaje}
-            showInfo={false}
-            size="small"
-            strokeColor={row.etapa === 'COMPLETADO' ? 'var(--cys-color-success-text)' : 'var(--cys-color-primary-text)'}
-          />
-        </div>
+        <ProgressCell
+          completed={row.alumnosCargados}
+          total={row.totalAlumnos}
+          percent={row.porcentaje}
+          unitLabel="alumnos"
+          isComplete={row.etapa === 'COMPLETADO'}
+          isActive={row.alumnosCargados > 0 && row.etapa !== 'COMPLETADO'}
+        />
       ),
     },
     {
@@ -155,19 +138,8 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
       key: 'estado',
       width: '20%',
       render: (_, row) => {
-        if (row.etapa === 'COMPLETADO') {
-          return <Tag color="success" icon={<CheckCircleOutlined />}>Completado</Tag>;
-        }
-        if (row.etapa === 'CONTROL_DIRECTIVO') {
-          return <Tag color="processing" icon={<EyeOutlined />}>Faltan alumnos</Tag>;
-        }
-        if (row.etapa === 'CARGA_DOCENTE') {
-          return <Tag color="warning" icon={<ClockCircleOutlined />}>En carga</Tag>;
-        }
-        if (row.etapa === 'CARGA_PAUSADA') {
-          return <Tag color="warning" icon={<PauseCircleOutlined />}>Pausada</Tag>;
-        }
-        return <Tag color="error" icon={<ExclamationCircleOutlined />}>Sin enlace</Tag>;
+        const resolved = resolveAsistenciaStage(row.etapa);
+        return <StageTag stage={resolved.stage} label={resolved.label} />;
       },
     },
     {
@@ -176,7 +148,7 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
       width: '18%',
       render: (_, row) => row.tokenDocente ? (
         <Space size={6}>
-          <LinkOutlined style={{ color: 'var(--cys-color-primary-text)' }} />
+          <LinkOutlined className={ui.primary} aria-hidden="true" />
           <Typography.Text strong>{row.tokenDocente.docenteNombre}</Typography.Text>
         </Space>
       ) : row.instancia?.enviadoPor ? (
@@ -197,22 +169,29 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
             <Button
               type="primary"
               icon={<EyeOutlined />}
+              aria-label={`Ver / editar asistencias de ${row.cursoNombre}`}
               onClick={() => onOpenCourse(row.cursoId)}
             >
               Ver / editar
             </Button>
           );
         }
+        const actionLabel = row.tokenDocente
+          ? 'Gestionar'
+          : row.etapa === 'CARGA_PAUSADA'
+            ? 'Reanudar'
+            : 'Generar';
         return (
           <Button
             type={row.tokenDocente ? 'default' : 'primary'}
             icon={<LinkOutlined />}
+            aria-label={`${actionLabel} enlace de asistencias de ${row.cursoNombre}`}
             onClick={() => {
               setSelectedCursoId(row.cursoId);
               setModalOpen(true);
             }}
           >
-            {row.tokenDocente ? 'Gestionar' : row.etapa === 'CARGA_PAUSADA' ? 'Reanudar' : 'Generar enlace'}
+            {actionLabel}
           </Button>
         );
       },
@@ -220,7 +199,7 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
   ];
 
   return (
-    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+    <div className={ui.page}>
       <Typography.Text type="secondary">
         Carga independiente de Asistencias, Inasistencias y Llegadas tarde de 4.° bimestre. Completar o corregir estos valores no retira los visados académicos.
       </Typography.Text>
@@ -233,19 +212,18 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
           action={<Button size="small" onClick={() => void loadStages()}>Reintentar</Button>}
         />
       ) : loading && cursos.length === 0 ? (
-        <Card>
-          <Spin description="Cargando cursos..." />
-        </Card>
+        <StatePanel variant="loading" description="Cargando cursos..." />
+      ) : cursos.length === 0 ? (
+        <StatePanel variant="empty" description="No hay grados disponibles para este bimestre." />
       ) : (
-        <Card styles={{ body: { padding: 0 } }}>
-          <Table
-            rowKey="cursoId"
-            pagination={false}
-            dataSource={cursos}
-            columns={columns}
-            scroll={{ x: 760 }}
-          />
-        </Card>
+        <DataTableCard<CursoAsistenciaB4Etapa>
+          rowKey="cursoId"
+          pagination={false}
+          dataSource={cursos}
+          columns={columns}
+          tableLayout="fixed"
+          scroll={{ x: 860 }}
+        />
       )}
 
       <GestorEnlacesAsistenciasB4Modal
@@ -256,6 +234,6 @@ export const AsistenciasB4Dashboard: React.FC<AsistenciasB4DashboardProps> = ({
         activeCursoId={selectedCursoId}
         onChanged={() => void loadStages()}
       />
-    </Space>
+    </div>
   );
 };

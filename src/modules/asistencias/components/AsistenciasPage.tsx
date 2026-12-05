@@ -5,7 +5,6 @@ import {
   theme,
   Space,
   Button,
-  Spin,
   Alert,
   Card,
   App,
@@ -17,16 +16,21 @@ import {
   CalendarOutlined,
   SettingOutlined,
   PrinterOutlined,
-  ReloadOutlined,
   ArrowLeftOutlined,
   RightOutlined,
   CheckCircleOutlined,
 } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
-import { BottomToastScope } from '../../../shared/components/BottomToastScope';
-import { NavigationCard, NavigationCardGrid } from '../../../shared/components/NavigationCard';
-import ui from '../../../shared/styles/ui.module.css';
+import {
+  BottomToastScope,
+  ContextBanner,
+  CourseBadge,
+  NavigationCard,
+  NavigationCardGrid,
+  RefreshSyncButton,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import { useAppStore } from '../../../store/appStore';
 import { inscripcionService } from '../../inscripciones/services/inscripcion.service';
 import type { Curso } from '../../inscripciones/models/inscripcion.model';
@@ -310,10 +314,14 @@ export const AsistenciasPage = () => {
             onClick={() => setSearchParams(cursoSeleccionadoId ? { mes: String(mesSeleccionado) } : {})}>
             {cursoSeleccionadoId ? 'Cursos' : 'Meses'}</Button>}
           {cursoSeleccionadoId && !esCursoInicialSeleccionado && <>
-            <Button icon={<ReloadOutlined />} disabled={cambiosPendientes || loading}
-              onClick={() => void cargarRegistro()}>Actualizar</Button>
             <Button icon={<PrinterOutlined />} disabled={!registroCompleto || cambiosPendientes || loading}
               onClick={() => void abrirImpresion()}>Imprimir A4</Button>
+            <RefreshSyncButton
+              disabled={cambiosPendientes || loading}
+              loading={loading}
+              tooltip="Actualizar registro"
+              onClick={() => void cargarRegistro()}
+            />
           </>}
           {mesSeleccionado > 0 && <Button aria-label={mesAbierto ? 'Calendario' : 'Abrir mes'} type={mesAbierto ? 'default' : 'primary'} icon={<SettingOutlined />}
             disabled={cambiosPendientes || loading || cargandoNavegacion || !!errorNavegacion}
@@ -321,8 +329,8 @@ export const AsistenciasPage = () => {
         </Space>
       }
     >
-      {!cicloActual && <Empty description="Seleccioná un ciclo lectivo" />}
-      {cicloActual && cargandoNavegacion && <Card className={ui.loadingPanel}><Spin description="Cargando meses..." /></Card>}
+      {!cicloActual && <StatePanel variant="empty" description="Seleccioná un ciclo lectivo" />}
+      {cicloActual && cargandoNavegacion && <StatePanel variant="loading" description="Cargando meses..." />}
       {errorNavegacion && <Alert type="error" showIcon title={errorNavegacion}
         action={<Button onClick={() => void cargarNavegacion()}>Reintentar</Button>} />}
       {cicloActual && !cargandoNavegacion && !errorNavegacion && !mesSeleccionado && <>
@@ -341,23 +349,32 @@ export const AsistenciasPage = () => {
         </NavigationCardGrid>
       </>}
       {cicloActual && !cargandoNavegacion && !errorNavegacion && mesSeleccionado > 0 && !cursoSeleccionadoId && (
-        <Space direction="vertical" size="middle" style={{ width: '100%', maxWidth: 560 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <Tag color={mesAbierto ? 'success' : 'default'}>{mesAbierto ? 'Mes abierto' : 'Sin abrir'}</Tag>
-            <Segmented<'primario' | 'inicial'>
-              aria-label="Filtrar cursos por nivel"
-              value={nivelSeleccionado}
-              onChange={setNivelSeleccionado}
-              options={[
-                { value: 'primario', label: 'Nivel Primario' },
-                { value: 'inicial', label: 'Nivel Inicial' },
-              ]}
-            />
-          </div>
+        <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
+          <ContextBanner
+            icon={<CalendarOutlined />}
+            title={`${nombreMes} ${cicloActual?.ano || ''}`}
+            subtitle="Selección de curso para registro mensual"
+            extra={
+              <Space size={10} wrap>
+                <Tag color={mesAbierto ? 'success' : 'default'}>
+                  {mesAbierto ? 'Mes abierto' : 'Sin abrir'}
+                </Tag>
+                <Segmented<'primario' | 'inicial'>
+                  aria-label="Filtrar cursos por nivel"
+                  value={nivelSeleccionado}
+                  onChange={setNivelSeleccionado}
+                  options={[
+                    { value: 'primario', label: 'Nivel Primario' },
+                    { value: 'inicial', label: 'Nivel Inicial' },
+                  ]}
+                />
+              </Space>
+            }
+          />
           {!mesAbierto && <Alert type="info" showIcon title="Abrí el mes para cargar los registros." />}
 
           {nivelSeleccionado === 'primario' && (
-            <Card size="small" style={{ width: '100%' }}>
+            <Card size="small" style={{ maxWidth: 680 }}>
               {cursosPrimaria.length === 0 ? (
                 <Empty description="No hay cursos de primaria" />
               ) : (
@@ -369,18 +386,19 @@ export const AsistenciasPage = () => {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 16,
-                      padding: '12px 4px',
+                      padding: '12px 8px',
                       borderBottom: index < cursosPrimaria.length - 1 ? `1px solid ${token.colorBorderSecondary}` : undefined,
                     }}
                   >
-                    <Space direction="vertical" size={0}>
-                      <Typography.Text strong>{curso.nombre}</Typography.Text>
+                    <Space size={10} wrap>
+                      <CourseBadge courseName={curso.nombre} levelName={curso.nivelNombre} format="raw" />
                       <Typography.Text type="secondary">{curso.turno}</Typography.Text>
                     </Space>
                     <Button
                       disabled={!mesAbierto}
                       icon={<RightOutlined />}
-                      iconPosition="end"
+                      iconPlacement="end"
+                      aria-label={`Ver registro de ${curso.nombre}`}
                       onClick={() => setSearchParams({ mes: String(mesSeleccionado), curso: curso.id })}
                     >
                       Ver registro
@@ -392,14 +410,14 @@ export const AsistenciasPage = () => {
           )}
 
           {nivelSeleccionado === 'inicial' && (
-            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Space orientation="vertical" size="middle" style={{ width: '100%', maxWidth: 680 }}>
               <Alert
                 type="info"
                 showIcon
-                message="Seguimiento de Asistencia · Nivel Inicial"
+                title="Seguimiento de Asistencia · Nivel Inicial"
                 description="Las salas de Nivel Inicial incorporan un formato de registro mensual diferenciado (asistencia diaria por sala y planilla oficial adaptada sin asignaturas de primaria). El módulo de emisión para salas se habilitará en la Fase 2."
               />
-              <Card size="small" style={{ width: '100%' }}>
+              <Card size="small">
                 {cursosInicial.length === 0 ? (
                   <Empty description="No hay salas de inicial" />
                 ) : (
@@ -411,15 +429,12 @@ export const AsistenciasPage = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 16,
-                        padding: '12px 4px',
+                        padding: '12px 8px',
                         borderBottom: index < cursosInicial.length - 1 ? `1px solid ${token.colorBorderSecondary}` : undefined,
                       }}
                     >
-                      <Space direction="vertical" size={2}>
-                        <Space size={6}>
-                          <Typography.Text strong>{curso.nombre}</Typography.Text>
-                          <Tag color="purple">Inicial</Tag>
-                        </Space>
+                      <Space size={10} wrap>
+                        <CourseBadge courseName={curso.nombre} levelName={curso.nivelNombre} format="raw" />
                         <Typography.Text type="secondary">{curso.turno}</Typography.Text>
                       </Space>
                       <Tag color="processing">En adaptación (Fase 2)</Tag>
@@ -434,17 +449,17 @@ export const AsistenciasPage = () => {
 
       {cursoSeleccionadoId && esCursoInicialSeleccionado && (
         <Card style={{ maxWidth: 650, margin: '24px auto', textAlign: 'center' }}>
-          <Space direction="vertical" size="middle" align="center" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="middle" align="center" style={{ width: '100%' }}>
             <CalendarOutlined style={{ fontSize: 44, color: token.colorPrimary }} />
             <Typography.Title level={4} style={{ margin: 0 }}>
               Registro de Asistencia · {cursoSeleccionado?.nombre}
             </Typography.Title>
-            <Tag color="purple">Nivel Inicial</Tag>
+            <CourseBadge courseName={cursoSeleccionado?.nombre} levelName={cursoSeleccionado?.nivelNombre} format="raw" />
             <Alert
               type="info"
               showIcon
               style={{ textAlign: 'left' }}
-              message="Formato adaptado de sala en desarrollo (Fase 2)"
+              title="Formato adaptado de sala en desarrollo (Fase 2)"
               description="Las salas de Nivel Inicial incorporan un seguimiento mensual propio, adaptado a novedades de sala y con una grilla de seguimiento institucional sin materias curriculares de primaria. La visualización de matriz y emisión de hoja A4 adaptada se habilitará en la próxima etapa."
             />
             <Button
@@ -458,9 +473,7 @@ export const AsistenciasPage = () => {
       )}
 
       {cursoSeleccionadoId && loading && (
-        <div style={{ textAlign: 'center', padding: '60px 0' }}>
-          <Spin size="large" />
-        </div>
+        <StatePanel variant="loading" description="Cargando registro mensual..." />
       )}
 
       {cursoSeleccionadoId && !loading && errorCarga && !mesSinConfigurar && (

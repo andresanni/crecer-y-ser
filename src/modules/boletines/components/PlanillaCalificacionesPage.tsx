@@ -1,14 +1,15 @@
-import ui from '../../../shared/styles/ui.module.css';
 import styles from './PlanillaCalificacionesPage.module.css';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
+import {
+  RefreshSyncButton,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Card,
   Button,
   Space,
   App,
-  Tooltip,
-  Empty,
   Spin,
   Alert,
   Tag,
@@ -518,30 +519,30 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
               {reviewInscripcionId ? 'Volver al listado del curso' : 'Volver a cursos'}
             </Button>
           )}
-          <Tooltip title="Actualizar datos">
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={() => setReloadCounter((c) => c + 1)}
-              disabled={detailHasChanges}
-              loading={loadingCursos || loadingCursoData || loadingPeriodos}
-            />
-          </Tooltip>
+          <RefreshSyncButton
+            disabled={detailHasChanges}
+            loading={loadingCursos || loadingCursoData || loadingPeriodos}
+            tooltip="Actualizar datos"
+            onClick={() => setReloadCounter((c) => c + 1)}
+          />
         </Space>
       }>
 
-      { }
       {!selectedCursoId || !selectedPeriodoId ? (
-        <Card className={ui.emptyPanel}>
-          <Empty description="Seleccione un curso y un bimestre para consultar la carga" />
-        </Card>
+        <StatePanel
+          variant="empty"
+          description="Seleccione un curso y un bimestre para consultar la carga"
+        />
       ) : loadingCursoData || loadingWorkflow ? (
-        <Card className={ui.loadingPanel}>
-          <Spin description="Cargando la instancia del curso..." />
-        </Card>
+        <StatePanel
+          variant="loading"
+          description="Cargando la instancia del curso..."
+        />
       ) : cursoMaterias.length === 0 ? (
-        <Card className={ui.emptyPanel}>
-          <Empty description="Este curso no tiene materias asignadas. Configurá la malla curricular en Constructor." />
-        </Card>
+        <StatePanel
+          variant="empty"
+          description="Este curso no tiene materias asignadas. Configurá la malla curricular en Constructor."
+        />
       ) : !effectiveWorkflow ? (
         <Card>
           <Alert
@@ -638,9 +639,10 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
             />
             </>
           ) : reviewInscripcionId && reviewLoading ? (
-            <Card className={ui.loadingPanel}>
-              <Spin description="Consultando el visado del alumno..." />
-            </Card>
+            <StatePanel
+              variant="loading"
+              description="Consultando el visado del alumno..."
+            />
           ) : reviewInscripcionId ? (
             <Alert
               type="error"
@@ -649,9 +651,10 @@ export const PlanillaCalificacionesPage: React.FC<PlanillaCalificacionesPageProp
               action={<Button onClick={() => setReviewInscripcionId(null)}>Volver al listado</Button>}
             />
           ) : !visibleReview && reviewLoading ? (
-            <Card className={ui.loadingPanel}>
-              <Spin description="Consultando boletines entregados..." />
-            </Card>
+            <StatePanel
+              variant="loading"
+              description="Consultando boletines entregados..."
+            />
           ) : !visibleReview ? (
             <Alert
               type="error"

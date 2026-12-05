@@ -1,5 +1,5 @@
 import ui from '../../../shared/styles/ui.module.css';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
+import { CourseBadge, SectionLayout } from '../../../shared/ui';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Card,
@@ -399,9 +399,9 @@ export const BoletinConfigPage: React.FC = () => {
                     label: searchLabel,
                     customRender: (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8 }}>
-                        <Space size={6}>
-                          <span style={{ fontWeight: 600, color: 'var(--cys-color-text)' }}>{c.nombre}</span>
-                          <span className={ui.secondaryCaption}>({c.nivelNombre || 'Nivel'} - {c.turno})</span>
+                        <Space size={8}>
+                          <CourseBadge courseName={c.nombre} levelName={c.nivelNombre} format="compact" />
+                          <span className={ui.secondaryCaption}>{c.nivelNombre || 'Nivel'} · {c.turno}</span>
                         </Space>
                         {tagNode}
                       </div>
@@ -436,13 +436,11 @@ export const BoletinConfigPage: React.FC = () => {
                   }}
                 >
                   <Space size={8} wrap>
-                    <Tag color="blue" style={{ fontSize: 12, borderRadius: 4, margin: 0 }}>
-                      Nivel: <strong>{selectedCurso.nivelNombre || 'General'}</strong>
-                    </Tag>
-                    <Tag color="purple" style={{ fontSize: 12, borderRadius: 4, margin: 0 }}>
+                    <CourseBadge courseName={selectedCurso.nombre} levelName={selectedCurso.nivelNombre} format="raw" />
+                    <Tag color="blue" className={ui.compactTag}>
                       Turno: <strong>{selectedCurso.turno}</strong>
                     </Tag>
-                    <Tag color="cyan" style={{ fontSize: 12, borderRadius: 4, margin: 0 }}>
+                    <Tag color="cyan" className={ui.compactTag}>
                       Materias: <strong>{cursoMaterias.length}</strong>
                     </Tag>
                   </Space>
@@ -527,7 +525,7 @@ export const BoletinConfigPage: React.FC = () => {
               boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)',
               minHeight: 540,
             }}
-            headStyle={{ padding: '12px 18px' }}
+            styles={{ header: { padding: '12px 18px' } }}
             title={
               <div
                 style={{
@@ -558,8 +556,6 @@ export const BoletinConfigPage: React.FC = () => {
                   icon={<PlusOutlined />}
                   disabled={!selectedCursoId || configurationLocked}
                   onClick={() => setOpenSelectorModal(true)}
-                  className="btn-primary-gradient"
-                  style={{ borderRadius: 6, fontWeight: 600, paddingInline: 12 }}
                 >
                   Asignar Materia
                 </Button>

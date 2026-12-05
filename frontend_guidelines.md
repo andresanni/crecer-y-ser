@@ -6,6 +6,12 @@
 *   **UI Framework:** Ant Design (ANTD). Priorizar componentes nativos (Table, Form, Modal, Typography).
 *   **Layouts de la aplicación:** `MainLayout` es exclusivamente el shell global de `/app` (navegación, barra superior y área de rutas). Toda pantalla operativa renderizada dentro de ese shell debe usar `SectionLayout`, pasando `title`, `icon` y, cuando corresponda, `actions`; este componente centraliza el encabezado compacto y la separación con el contenido. Los encabezados de sección no llevan subtítulo descriptivo. No recrear esos márgenes ni renderizar `PageHeader` directamente desde cada módulo.
 *   **Formularios modales:** Usar `FormModal` como marco visual y `FormModalSteps` cuando el flujo sea secuencial. Cada módulo conserva sus campos y grillas adaptativas, pero no redefine header, altura, scroll, footer ni estados visuales de las etapas.
+*   **Recetario Canónico de UI (`src/shared/ui`) y Reglas Anti-Deriva:**
+    *   **Controles atómicos (`Button`, `Input`, `Select`, `DatePicker`, `InputNumber`, `Segmented`, `Tabs`)**: importarlos directamente desde `antd` sin crear wrappers propios ni aplicar `style={{ borderRadius, fontWeight, height }}` inline; su geometría e identidad dependen exclusivamente de `src/theme/themeConfig.ts`.
+    *   **Tablas operativas (`DataTableCard`)**: toda tabla de datos o seguimiento en `/app` debe montarse mediante `DataTableCard` (con slot opcional `toolbar`), evitando `<Table>` sueltas o clases globales heredadas (`.students-card`, `.students-table`).
+    *   **Sub-encabezados de contexto (`ContextBanner`)**: cuando una pantalla navega a una sub-instancia (bimestre, tipo de informe, curso o mes), usar `ContextBanner` (`icon`, `title`, `subtitle`, `extra`, `accentColor` opcional) debajo de `SectionLayout`; prohibido duplicar banners en CSS Modules locales.
+    *   **Barras de filtrado (`FilterBar`)**: usar `FilterBar` para selectores horizontales, búsquedas y resumen de filtros activos.
+    *   **Indicadores de seguimiento (`StageTag`, `ProgressCell`, `RefreshSyncButton`, `StatePanel`)**: usarlos de forma uniforme en tableros de etapas, barras de progreso (`LLENADO` / `REVISIÓN`), botones de recarga con punto Realtime y estados de carga o vacío.
 *   **State Management:** Zustand para estado global.
 *   **Carga de boletines:** La vista institucional y la ruta por enlace mágico comparten `VistaPorAlumno`. Las diferencias de alcance se expresan mediante `GradebookAccessPolicy` y `GradebookDataSource`; no duplicar el editor ni dispersar verificaciones de ruta o sesión dentro de sus controles. El origen institucional lee colecciones autenticadas y escribe únicamente mediante `/api/cys/directivo/*`; el origen docente usa únicamente `/api/cys/docente/*`. El editor institucional sólo se monta en `CONTROL_DIRECTIVO`. Los cursos de Nivel Inicial no participan de boletines.
 *   **Entrada institucional de boletines:** `Boletines` es sólo un desplegable del menú; abrirlo o cerrarlo no navega ni cambia el área de trabajo. Las subsecciones `Bimestres` y `Constructor` son las entradas navegables. No recrear la portada de atajos; `/app/boletines` conserva una redirección a Bimestres. `Bimestres` reúne la selección del período y el único tablero de seguimiento y operación por curso. No recrear una sección separada de monitoreo; cada curso debe conducir al tratamiento que corresponda según su instancia.
@@ -36,7 +42,7 @@
 
 ## 3. Tipos y Convenciones de UI para Nivel Inicial y Primario
 
-### Tipos de Nivel y Cursos (`src/modules/alumnos/utils/gradeColors.ts`)
+### Tipos de Nivel y Cursos (`src/shared/utils/courseVisuals.ts`)
 *   **`SchoolLevelFilter`**: `'all' | 'inicial' | 'primario'`. Define el filtro de nivel escolar en la cabecera del Directorio de Alumnos.
 *   **`GradeNumber`**: `1 | 2 | 3 | 4 | 5 | 6 | 7`. Grados de Nivel Primario.
 *   **`KindergartenRoomKey`**: `'sala_2_3' | 'sala_4_5'`. Claves de las dos salas multiedad de Nivel Inicial.
@@ -44,6 +50,7 @@
 *   **`ModalidadJornada`**: `'Mañana' | 'Tarde' | 'Jornada Completa'` (`src/modules/inscripciones/models/inscripcion.model.ts`). Modela el régimen de jornada de la matrícula escolar.
 
 ### Convenciones de UI para Selección e Insignias
+*   **Insignia canónica de Curso / Sala (`CourseBadge` y `CourseExpandTrigger` en `src/shared/ui`)**: cada grado de Primaria (`1°` a `7°` en `GRADE_PALETTE`) y cada sala de Nivel Inicial (`KINDERGARTEN_PALETTE`) conserva siempre su identidad de color propia en toda la aplicación para facilitar el reconocimiento visual rápido. Prohibido dibujar etiquetas de grado/sala manualmente con `<Tag>` locales.
 *   **Selector de Nivel (`AlumnoFilters.tsx`)**: Se implementa mediante el componente `Segmented` de Ant Design (`Todos`, `Inicial`, `Primario`), ubicado antes de la búsqueda textual.
     *   Al conmutar a `Inicial`, el selector de cursos se ajusta a `Todas las salas`, `Sala de 2 y 3 años` y `Sala de 4 y 5 años`.
     *   Al conmutar a `Primario`, el selector ofrece `Todos los grados` y las opciones de `1° Grado` a `7° Grado`.

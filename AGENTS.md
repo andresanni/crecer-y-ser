@@ -32,7 +32,8 @@ Antes de modificar código, consultar:
 - No duplicar paletas, tipografías, layouts ni estilos compartidos dentro de módulos.
 - Usar `MainLayout` únicamente como shell global de `/app` y `SectionLayout` para cada pantalla operativa.
 - Mantener `PageHeader` encapsulado por `SectionLayout`; los encabezados de sección llevan icono, título y acciones opcionales, sin subtítulo.
-- Priorizar componentes y propiedades nativas de Ant Design antes de crear abstracciones o selectores globales.
+- Priorizar componentes y propiedades nativas de Ant Design antes de crear abstracciones o selectores globales; no envolver controles atómicos (`Button`, `Input`, `Select`, `DatePicker`, `Segmented`) ni sobreescribir su geometría (`borderRadius`, `height`, `fontWeight`) con `style` inline.
+- En pantallas operativas de `/app`, reutilizar obligatoriamente las primitivas de composición de `src/shared/ui` (`DataTableCard`, `ContextBanner`, `FilterBar`, `CourseBadge`, `CourseExpandTrigger`, `StageTag`, `ProgressCell`, `RefreshSyncButton`, `StatePanel`) y la paleta `src/shared/utils/courseVisuals.ts` en lugar de recrear tablas, banners de sub-sección, insignias de grado/sala o paneles de carga/vacío en CSS local.
 - No agregar dependencias de producción sin una necesidad concreta y validada.
 - No incorporar secretos ni archivos `.env` al control de versiones.
 - No copiar `pb_data` de desarrollo al VPS. Promover cambios mediante migraciones y hooks versionados; toda copia de producción usada localmente debe sanearse según `docs/pocketbase-environments.md`.

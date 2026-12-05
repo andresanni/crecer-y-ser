@@ -2,39 +2,35 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   App,
-  Badge,
   Button,
-  Card,
-  Empty,
-  Progress,
   Space,
-  Spin,
-  Table,
-  Tag,
   Tooltip,
   Typography,
 } from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  DownOutlined,
   EditOutlined,
-  ExclamationCircleOutlined,
   EyeOutlined,
   FileTextOutlined,
   LinkOutlined,
-  PauseCircleOutlined,
-  ReloadOutlined,
-  RightOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { CourseRosterExpandPanel } from '../../../shared/components/CourseRosterExpandPanel';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
 import ui from '../../../shared/styles/ui.module.css';
+import {
+  ContextBanner,
+  CourseExpandTrigger,
+  CourseRosterExpandPanel,
+  DataTableCard,
+  FilterBar,
+  ProgressCell,
+  RefreshSyncButton,
+  SectionLayout,
+  StageTag,
+  StatePanel,
+  type CanonicalWorkflowStage,
+} from '../../../shared/ui';
 import { useAppStore } from '../../../store/appStore';
-import { getGradeColorConfig } from '../../alumnos/utils/gradeColors';
 import {
   formatMateriaNombreUI,
   isInicialCursoInforme,
@@ -50,7 +46,6 @@ import {
 } from '../store/informesDashboardStore';
 import { GestorEnlacesInformesModal } from './GestorEnlacesInformesModal';
 import { EditarDocenteInformeModal } from './EditarDocenteInformeModal';
-import styles from './TableroInformesPage.module.css';
 
 const { Text } = Typography;
 const REALTIME_REFRESH_DELAY_MS = 400;
@@ -69,6 +64,27 @@ interface TableroRow extends CeldaEtapaInforme {
   cursoTurno: string;
   materiaNombre: string | null;
 }
+
+const resolveInformeStage = (
+  etapa: CeldaEtapaInforme['etapa'],
+): { stage: CanonicalWorkflowStage; label?: string } => {
+  if (etapa === 'LISTO_PARA_PDF') {
+    return { stage: 'LISTO_PARA_PDF' };
+  }
+  if (etapa === 'REVISION_DIRECTIVA') {
+    return { stage: 'REVISION_DIRECTIVA' };
+  }
+  if (etapa === 'CARGA_DOCENTE') {
+    return { stage: 'CARGA_DOCENTE' };
+  }
+  if (etapa === 'CARGA_PAUSADA') {
+    return { stage: 'CARGA_PAUSADA' };
+  }
+  if (etapa === 'PENDIENTE_CONFIGURACION') {
+    return { stage: 'PENDIENTE_CONFIGURACION', label: 'Sin plantilla' };
+  }
+  return { stage: 'PENDIENTE_EMISION' };
+};
 
 export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
   tipoInforme,
@@ -263,80 +279,25 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
       dataIndex: 'cursoNombre',
       key: 'grado',
       width: '15%',
-      className: styles.gradeColumn,
-      render: (cursoNombre: string, row) => {
-        const gradeConfig = getGradeColorConfig(cursoNombre);
-        const isKindergarten = Boolean(gradeConfig.roomKey);
-        const isExpanded = expandedRowKeys.includes(row.rowKey);
-        return (
-          <Tooltip title={isExpanded ? 'Ocultar nómina de alumnos' : 'Ver nómina de alumnos del curso'}>
-            <button
-              type="button"
-              className={styles.courseExpandTrigger}
-              onClick={() => toggleExpandedRow(row.rowKey)}
-              aria-expanded={isExpanded}
-              aria-label={`Ver nómina de ${cursoNombre}`}
-            >
-              <span className={styles.courseExpandChevron} aria-hidden="true">
-                {isExpanded ? <DownOutlined /> : <RightOutlined />}
-              </span>
-              <Tag
-                style={{
-                  backgroundColor: isKindergarten ? gradeConfig.bgColor : 'var(--cys-color-primary-bg)',
-                  color: isKindergarten ? gradeConfig.textColor : 'var(--cys-color-primary-text)',
-                  border: `1px solid ${isKindergarten ? gradeConfig.borderColor : 'var(--cys-color-primary-border)'}`,
-                  fontWeight: 800,
-                  fontSize: isKindergarten ? 13 : 14,
-                  padding: '3px 10px',
-                  borderRadius: 7,
-                  margin: 0,
-                }}
-              >
-                {isKindergarten ? gradeConfig.label : gradeConfig.shortLabel}
-              </Tag>
-            </button>
-          </Tooltip>
-        );
-      },
+      render: (cursoNombre: string, row) => (
+        <CourseExpandTrigger
+          courseName={cursoNombre}
+          expanded={expandedRowKeys.includes(row.rowKey)}
+          onToggle={() => toggleExpandedRow(row.rowKey)}
+        />
+      ),
     },
     {
       title: 'LLENADO',
       key: 'llenado',
       width: '22%',
-      render: (_, row) => {
-        const totalAlumnos = row.inscripcionesEvaluables.length;
-        const pct = totalAlumnos > 0 ? Math.round((row.alumnosCompletos / totalAlumnos) * 100) : 0;
-        const isComplete = totalAlumnos > 0 && row.alumnosCompletos === totalAlumnos;
-        const isInProgress = row.alumnosCompletos > 0 && !isComplete;
-        return (
-          <div className={styles.progressCell}>
-            <div className={styles.progressMeta}>
-              <Text strong style={{ fontSize: 12.5 }}>
-                {row.alumnosCompletos} de {totalAlumnos} alumnos
-              </Text>
-              <Text
-                strong
-                style={{
-                  fontSize: 12.5,
-                  color: isComplete
-                    ? 'var(--cys-color-success-text)'
-                    : isInProgress
-                      ? 'var(--cys-color-warning-text)'
-                      : 'var(--cys-color-text-description)',
-                }}
-              >
-                {pct}%
-              </Text>
-            </div>
-            <Progress
-              percent={pct}
-              showInfo={false}
-              strokeColor={isComplete ? '#10b981' : isInProgress ? '#f59e0b' : '#cbd5e1'}
-              size="small"
-            />
-          </div>
-        );
-      },
+      render: (_, row) => (
+        <ProgressCell
+          completed={row.alumnosCompletos}
+          total={row.inscripcionesEvaluables.length}
+          unitLabel="alumnos"
+        />
+      ),
     },
     {
       title: 'REVISIÓN',
@@ -347,26 +308,14 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
         if (!delivered) {
           return <Text type="secondary">No habilitada · espera la entrega</Text>;
         }
-        const pct = row.totalInformes > 0 ? Math.round((row.visados / row.totalInformes) * 100) : 0;
         return (
-          <div className={styles.progressCell}>
-            <div className={styles.progressMeta}>
-              <Text strong style={{ fontSize: 12.5 }}>
-                {row.visados} de {row.totalInformes} visados
-              </Text>
-              <Text strong style={{ fontSize: 12.5 }}>{pct}%</Text>
-            </div>
-            <Progress
-              percent={pct}
-              showInfo={false}
-              strokeColor={
-                row.etapa === 'LISTO_PARA_PDF'
-                  ? 'var(--cys-color-success-text)'
-                  : 'var(--cys-color-primary-text)'
-              }
-              size="small"
-            />
-          </div>
+          <ProgressCell
+            completed={row.visados}
+            total={row.totalInformes}
+            unitLabel="visados"
+            variant="review"
+            isComplete={row.etapa === 'LISTO_PARA_PDF'}
+          />
         );
       },
     },
@@ -375,28 +324,14 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
       key: 'estado',
       width: '15%',
       render: (_, row) => {
-        if (row.etapa === 'LISTO_PARA_PDF') {
-          return <Tag color="success" icon={<CheckCircleOutlined />}>Listo para PDF</Tag>;
-        }
-        if (row.etapa === 'REVISION_DIRECTIVA') {
-          return <Tag color="processing" icon={<EyeOutlined />}>En revisión</Tag>;
-        }
-        if (row.etapa === 'CARGA_DOCENTE') {
-          return <Tag color="warning" icon={<ClockCircleOutlined />}>En carga</Tag>;
-        }
-        if (row.etapa === 'CARGA_PAUSADA') {
-          return <Tag color="warning" icon={<PauseCircleOutlined />}>Pausada</Tag>;
-        }
-        if (row.etapa === 'PENDIENTE_CONFIGURACION') {
-          return <Tag color="default" icon={<ExclamationCircleOutlined />}>Sin plantilla</Tag>;
-        }
-        return <Tag color="error" icon={<ExclamationCircleOutlined />}>Sin enlace</Tag>;
+        const resolved = resolveInformeStage(row.etapa);
+        return <StageTag stage={resolved.stage} label={resolved.label} />;
       },
     },
     {
       title: 'DOCENTE',
       key: 'docente',
-      width: '17%',
+      width: '14%',
       render: (_, row) => {
         if (!row.docenteNombre && !row.docenteApellido) {
           return <Text type="secondary">—</Text>;
@@ -423,7 +358,8 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
     {
       title: 'ACCIONES',
       key: 'acciones',
-      width: '15%',
+      width: '14%',
+      align: 'right',
       render: (_, row) => {
         const delivered = row.etapa === 'REVISION_DIRECTIVA' || row.etapa === 'LISTO_PARA_PDF';
         if (delivered && row.instanciaId) {
@@ -431,8 +367,8 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
             <Button
               type="primary"
               icon={<EyeOutlined />}
+              aria-label={`Abrir informe de ${row.cursoNombre}`}
               onClick={() => onOpenInstancia(row.instanciaId!)}
-              className={styles.actionButton}
             >
               Abrir informe
             </Button>
@@ -440,25 +376,26 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
         }
         if (row.etapa === 'PENDIENTE_CONFIGURACION') {
           return (
-            <Button disabled className={styles.actionButton}>
+            <Button disabled>
               Sin plantilla
             </Button>
           );
         }
         const hasActiveLink = Boolean(row.enlace);
         const isPaused = row.etapa === 'CARGA_PAUSADA';
+        const actionLabel = hasActiveLink ? 'Gestionar' : isPaused ? 'Reanudar' : 'Generar';
         return (
           <Button
             type={hasActiveLink ? 'default' : 'primary'}
             icon={<LinkOutlined />}
+            aria-label={`${actionLabel} enlace de ${row.cursoNombre}`}
             onClick={() => {
               setModalCursoId(row.cursoId);
               setModalMateriaId(row.materiaId);
               setGestorOpen(true);
             }}
-            className={styles.actionButton}
           >
-            {hasActiveLink ? 'Gestionar' : isPaused ? 'Reanudar' : 'Generar'}
+            {actionLabel}
           </Button>
         );
       },
@@ -481,68 +418,50 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
               setModalMateriaId(selectedMateriaId);
               setGestorOpen(true);
             }}
-            style={{ borderRadius: 8, fontWeight: 600 }}
           >
             Gestor de Enlaces Mágicos
           </Button>
-          <Tooltip title={effectiveSyncStatus === 'pending' ? 'Hay cambios pendientes · actualizar ahora' : 'Actualizar estado de los informes'}>
-            <Badge dot={effectiveSyncStatus === 'pending'}>
-              <Button
-                icon={<ReloadOutlined />}
-                loading={effectiveSyncStatus === 'refreshing'}
-                onClick={() => refreshDashboard.current(true)}
-                aria-label={effectiveSyncStatus === 'pending' ? 'Actualizar ahora: hay cambios pendientes' : 'Actualizar estado de los informes'}
-              />
-            </Badge>
-          </Tooltip>
+          <RefreshSyncButton
+            pending={effectiveSyncStatus === 'pending'}
+            loading={effectiveSyncStatus === 'refreshing'}
+            tooltip="Actualizar estado de los informes"
+            onClick={() => refreshDashboard.current(true)}
+          />
         </Space>
       }
     >
-      <div className={styles.instanceBanner}>
-        <div className={styles.instanceIdentity}>
-          <span className={styles.instanceIconBox} aria-hidden="true">
-            <FileTextOutlined />
-          </span>
-          <div className={styles.instanceTextGroup}>
-            <Typography.Title level={4} className={styles.instanceTitle}>
-              {meta.titulo}
-            </Typography.Title>
-          </div>
-        </div>
-      </div>
+      <ContextBanner
+        icon={<FileTextOutlined />}
+        title={meta.titulo}
+      />
 
       {data && data.requiereMateriaEspecial && (
-        <Card className={styles.filterCard} styles={{ body: { padding: '14px 18px' } }}>
-          <div className={styles.filterRow}>
+        <FilterBar
+          primary={
             <Space size={8}>
-              <BookOutlined style={{ color: 'var(--cys-color-primary-text)' }} />
+              <BookOutlined className={ui.primary} aria-hidden="true" />
               <Text strong>Asignatura:</Text>
             </Space>
-
-            <div className={styles.pillsRow}>
-              {data.materiasEspeciales.map((mat) => (
-                <Button
-                  key={mat.id}
-                  size="small"
-                  type={selectedMateriaId === mat.id ? 'primary' : 'default'}
-                  onClick={() => {
-                    if (cacheKey) {
-                      setSelectedMateria(cacheKey, mat.id);
-                    }
-                  }}
-                >
-                  {formatMateriaNombreUI(mat.nombre)}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </Card>
+          }
+          controls={data.materiasEspeciales.map((mat) => (
+            <Button
+              key={mat.id}
+              size="small"
+              type={selectedMateriaId === mat.id ? 'primary' : 'default'}
+              onClick={() => {
+                if (cacheKey) {
+                  setSelectedMateria(cacheKey, mat.id);
+                }
+              }}
+            >
+              {formatMateriaNombreUI(mat.nombre)}
+            </Button>
+          ))}
+        />
       )}
 
       {!data && effectiveSyncStatus === 'refreshing' ? (
-        <Card style={{ textAlign: 'center', padding: 80, borderRadius: 16 }}>
-          <Spin size="large" description="Calculando estado de los informes..." />
-        </Card>
+        <StatePanel variant="loading" description="Calculando estado de los informes..." />
       ) : !data && loadError ? (
         <Alert
           type="error"
@@ -551,35 +470,30 @@ export const TableroInformesPage: React.FC<TableroInformesPageProps> = ({
           action={<Button onClick={() => refreshDashboard.current(true)}>Reintentar</Button>}
         />
       ) : filteredRows.length === 0 ? (
-        <Card className={ui.loadingPanel}>
-          <Empty description="No hay registros para la vista seleccionada." />
-        </Card>
+        <StatePanel variant="empty" description="No hay registros para la vista seleccionada." />
       ) : (
-        <Card className="students-card">
-          <Table
-            className="students-table"
-            columns={columns}
-            dataSource={filteredRows}
-            rowKey="rowKey"
-            pagination={false}
-            tableLayout="fixed"
-            scroll={{ x: 980 }}
-            expandable={{
-              expandedRowKeys,
-              showExpandColumn: false,
-              expandedRowRender: (row) => (
-                cicloId ? (
-                  <CourseRosterExpandPanel
-                    cacheKey={`${row.rowKey}:${snapshot?.lastSyncedAt ?? 0}`}
-                    fetchRoster={() =>
-                      informesService.getCursoNomina(cicloId, tipoInforme, row.cursoId, row.materiaId)
-                    }
-                  />
-                ) : null
-              ),
-            }}
-          />
-        </Card>
+        <DataTableCard<TableroRow>
+          columns={columns}
+          dataSource={filteredRows}
+          rowKey="rowKey"
+          pagination={false}
+          tableLayout="fixed"
+          scroll={{ x: 980 }}
+          expandable={{
+            expandedRowKeys,
+            showExpandColumn: false,
+            expandedRowRender: (row) => (
+              cicloId ? (
+                <CourseRosterExpandPanel
+                  cacheKey={`${row.rowKey}:${snapshot?.lastSyncedAt ?? 0}`}
+                  fetchRoster={() =>
+                    informesService.getCursoNomina(cicloId, tipoInforme, row.cursoId, row.materiaId)
+                  }
+                />
+              ) : null
+            ),
+          }}
+        />
       )}
 
       {data && cicloActual && (

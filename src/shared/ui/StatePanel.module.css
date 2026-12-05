@@ -1,0 +1,14 @@
+.card {
+  text-align: center;
+  border-radius: var(--cys-border-radius-lg);
+  border: 1px solid var(--cys-color-border-secondary);
+  background: var(--cys-color-bg-container);
+}
+
+.loadingBody {
+  padding: 64px 24px !important;
+}
+
+.emptyBody {
+  padding: 44px 24px !important;
+}

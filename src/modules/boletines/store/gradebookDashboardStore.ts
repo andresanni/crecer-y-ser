@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import pb from '../../../core/pocketbase';
-import { compareGrados, extractGradeNumber } from '../../alumnos/utils/gradeColors';
+import { compareGrados, extractGradeNumber } from '../../../shared/utils/courseVisuals';
 import type { Curso } from '../../inscripciones/models/inscripcion.model';
 import type {
   CursoEtapaDto,

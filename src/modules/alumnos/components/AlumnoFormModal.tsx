@@ -56,7 +56,7 @@ import {
   type EstadoInscripcion,
   type ModalidadJornada,
 } from '../../inscripciones/models/inscripcion.model';
-import { isKindergartenCourse } from '../utils/gradeColors';
+import { isKindergartenCourse } from '../../../shared/utils/courseVisuals';
 
 const { Text } = Typography;
 

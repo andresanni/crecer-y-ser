@@ -8,6 +8,10 @@
 
 
 export const BRAND_COLORS = {
+  navy: {
+    base: '#1e3a8a',
+    hover: '#172554',
+  },
 
   royalBlue: {
     50: '#eef2ff',

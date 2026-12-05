@@ -1,5 +1,13 @@
 # Contexto actual de Crecer y Ser
 
+## Estandarización de componentes UI sobre Ant Design (Fases 1, 2 y 3) — 5 de diciembre de 2026
+
+Para consolidar la identidad visual de `/app` sin sobre-ingeniería (manteniendo controles atómicos nativos de Ant Design gobernados por `src/theme/themeConfig.ts` y eliminando la deriva visual entre pantallas):
+- **Promoción de identidad cromática por curso (`src/shared/utils/courseVisuals.ts`) y limpieza de `src/index.css`**: se promovió la paleta de grados (`GRADE_PALETTE` `1°`–`7°`) y salas (`KINDERGARTEN_PALETTE`) fuera de `src/modules/alumnos/` para eliminar imports cruzados entre dominios, y se retiraron `MetricCard` y los bloques globales `.students-card`, `.students-table`, `.page-heading`, `.kpi-card` y `.toolbar` de `src/index.css`.
+- **Kit canónico de composición (`src/shared/ui/`)**: incorpora `DataTableCard` (tabla institucional con `overflow: clip` y slot `toolbar`), `ContextBanner` (sub-encabezado accesible `<h2>` con soporte futuro para `accentColor` por curso), `CourseBadge` y `CourseExpandTrigger` (color propio por grado y sala en toda la app), `FilterBar`, `StageTag`, `ProgressCell`, `RefreshSyncButton` y `StatePanel`, reexportando además los shells existentes (`SectionLayout`, `FormModal`, `NavigationCard`, etc.) desde un único punto de entrada.
+- **Adopción integral en `/app` (Tableros, Directorio, Constructor, Revisiones y Asistencias)**: se unificaron `MonitoreoProgresoPage.tsx`, `AsistenciasB4Dashboard.tsx`, `TableroInformesPage.tsx`, `AlumnoList.tsx`, `AlumnoFilters.tsx`, `BoletinConfigPage.tsx`, `PlanillaCalificacionesPage.tsx`, `RevisionCursoOverview.tsx`, `RevisionAsistenciasB4Page.tsx`, `RevisionInformePage.tsx`, `AsistenciasPage.tsx`, `SeleccionBimestrePage.tsx` y `SeleccionTipoInformePage.tsx`, eliminando cientos de líneas de CSS Modules e inline styles duplicados.
+- **Gobernanza anti-deriva para agentes**: se documentó el recetario obligatorio en `AGENTS.md`, `frontend_guidelines.md`, `docs/ux-modernization.md` y `docs/ux-patterns-registry.md`.
+
 ## Visado rápido desde la vista general del curso en Informes y Boletines — 4 de diciembre de 2026
 
 Para aprovechar al máximo los indicadores de paneo general en revisión directiva (`UX-07`), se habilitó el visado y retiro de visado directamente desde cada tarjeta del listado de grado sin necesidad de abrir individualmente al alumno (100% frontend, reutilizando los gateways transaccionales existentes con concurrencia optimista):

@@ -1,5 +1,10 @@
-import { Button, Card, Input, Segmented, Select, Space, Tag, Tooltip, Typography } from 'antd';
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { Input, Segmented, Select, Space, Tag } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
+import {
+  FilterBar,
+  RefreshSyncButton,
+  type ActiveFilterItem,
+} from '../../../shared/ui';
 import {
   ALL_GRADES,
   GRADE_PALETTE,
@@ -7,7 +12,7 @@ import {
   type CourseFilterKey,
   type GradeNumber,
   type SchoolLevelFilter,
-} from '../utils/gradeColors';
+} from '../../../shared/utils/courseVisuals';
 import styles from './AlumnoFilters.module.css';
 
 type EnrollmentFilter = 'REGULARES' | 'BAJAS' | 'TODOS';
@@ -59,8 +64,8 @@ export const AlumnoFilters = ({
         level === 'inicial'
           ? 'Todas las salas'
           : level === 'primario'
-          ? 'Todos los grados'
-          : 'Todos los cursos',
+            ? 'Todos los grados'
+            : 'Todos los cursos',
     },
     ...(level === 'inicial' || level === 'all'
       ? [
@@ -82,8 +87,48 @@ export const AlumnoFilters = ({
     return GRADE_PALETTE[key].label;
   };
 
+  const activeFilters: ActiveFilterItem[] = [
+    ...(appliedQuery
+      ? [
+          {
+            key: 'query',
+            label: `Búsqueda: “${appliedQuery}”`,
+            color: 'blue',
+            onRemove: () => onQueryChange(''),
+          },
+        ]
+      : []),
+    ...(level !== 'all'
+      ? [
+          {
+            key: 'level',
+            label: `Nivel: ${level === 'inicial' ? 'Inicial' : 'Primario'}`,
+            color: 'purple',
+            onRemove: () => handleLevelChange('all'),
+          },
+        ]
+      : []),
+    ...(courseKey !== 'all'
+      ? [
+          {
+            key: 'course',
+            label: `Curso: ${getCourseFilterLabel(courseKey)}`,
+            color: 'orange',
+            onRemove: () => onCourseKeyChange('all'),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <Card classNames={{ body: styles.body }}>
+    <FilterBar
+      activeFilters={activeFilters}
+      onClearAll={() => {
+        onQueryChange('');
+        handleLevelChange('all');
+        onCourseKeyChange('all');
+      }}
+    >
       <div className={styles.toolbar}>
         <Segmented
           aria-label="Estado de inscripción"
@@ -138,53 +183,18 @@ export const AlumnoFilters = ({
           />
           <Select<CourseFilterKey | 'all'>
             className={styles.grade}
-            style={{ minWidth: 195 }}
             aria-label="Filtrar por curso o sala"
             value={courseKey}
             onChange={onCourseKeyChange}
             options={courseOptions}
           />
-          <Tooltip title="Actualizar lista">
-            <Button
-              icon={<ReloadOutlined />}
-              loading={loading}
-              onClick={onRefresh}
-              aria-label="Actualizar lista"
-            />
-          </Tooltip>
+          <RefreshSyncButton
+            loading={loading}
+            tooltip="Actualizar lista"
+            onClick={onRefresh}
+          />
         </div>
       </div>
-      {(appliedQuery || courseKey !== 'all' || level !== 'all') && (
-        <div className={styles.activeFilters}>
-          <Typography.Text type="secondary">Filtros activos:</Typography.Text>
-          {appliedQuery && (
-            <Tag closable onClose={() => onQueryChange('')} color="blue">
-              Búsqueda: “{appliedQuery}”
-            </Tag>
-          )}
-          {level !== 'all' && (
-            <Tag closable onClose={() => handleLevelChange('all')} color="purple">
-              Nivel: {level === 'inicial' ? 'Inicial' : 'Primario'}
-            </Tag>
-          )}
-          {courseKey !== 'all' && (
-            <Tag closable onClose={() => onCourseKeyChange('all')} color="orange">
-              Curso: {getCourseFilterLabel(courseKey)}
-            </Tag>
-          )}
-          <Button
-            type="link"
-            size="small"
-            onClick={() => {
-              onQueryChange('');
-              handleLevelChange('all');
-              onCourseKeyChange('all');
-            }}
-          >
-            Limpiar filtros
-          </Button>
-        </div>
-      )}
-    </Card>
+    </FilterBar>
   );
 };

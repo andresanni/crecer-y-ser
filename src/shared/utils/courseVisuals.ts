@@ -190,7 +190,7 @@ export const isKindergartenCourse = (cursoNombre?: string | null, nivelNombre?: 
 
 export const getCourseVisualConfig = (
   cursoNombre?: string | null,
-  nivelNombre?: string | null
+  nivelNombre?: string | null,
 ): CourseVisualConfig => {
   const roomKey = extractKindergartenRoomKey(cursoNombre);
   if (roomKey && KINDERGARTEN_PALETTE[roomKey]) {

@@ -51,6 +51,8 @@ El marco visual aprobado el 9 de octubre de 2026 utiliza el mismo azul muy claro
 | Encabezado de sección | `src/shared/components/PageHeader*` |
 | Tarjetas de selección y grilla adaptable | `src/shared/components/NavigationCard*` |
 | Formularios en modal | `src/shared/components/FormModal*` |
+| Kit de composición operativa (tablas, banners de contexto, filtros, insignias de curso y estados) | `src/shared/ui/*` |
+| Paleta cromática por grado y sala (Primaria e Inicial) | `src/shared/utils/courseVisuals.ts` |
 | Foco de validación | `src/shared/utils/formValidation.ts` |
 | Composición reutilizable menor | `src/shared/styles/ui.module.css` |
 | Estilo propio de una pantalla | CSS Module dentro de su módulo |

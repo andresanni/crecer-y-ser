@@ -1,11 +1,13 @@
 import React from 'react';
 import { FileTextOutlined } from '@ant-design/icons';
-import { Card, Empty, Spin } from 'antd';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
-import { NavigationCard, NavigationCardGrid } from '../../../shared/components/NavigationCard';
+import {
+  NavigationCard,
+  NavigationCardGrid,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import { useAppStore } from '../../../store/appStore';
 import { TIPOS_INFORME_LIST, type TipoInforme } from '../models/informe.model';
-import ui from '../../../shared/styles/ui.module.css';
 
 interface SeleccionTipoInformePageProps {
   onSelectTipo: (tipoInforme: TipoInforme) => void;
@@ -19,13 +21,12 @@ export const SeleccionTipoInformePage: React.FC<SeleccionTipoInformePageProps> =
   return (
     <SectionLayout title="Informes" icon={<FileTextOutlined />}>
       {isCicloLoading ? (
-        <Card className={ui.loadingPanel}>
-          <Spin description="Cargando ciclo lectivo..." />
-        </Card>
+        <StatePanel variant="loading" description="Cargando ciclo lectivo..." />
       ) : !cicloActual ? (
-        <Card className={ui.emptyPanel}>
-          <Empty description="No hay un ciclo lectivo activo configurado." />
-        </Card>
+        <StatePanel
+          variant="empty"
+          description="No hay un ciclo lectivo activo configurado."
+        />
       ) : (
         <NavigationCardGrid>
           {TIPOS_INFORME_LIST.map((meta) => (

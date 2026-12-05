@@ -1,0 +1,60 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cys-course-border);
+  background: var(--cys-course-bg);
+  color: var(--cys-course-text);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.badgeCompact {
+  font-size: 13.5px;
+  font-weight: 800;
+  border-radius: 7px;
+}
+
+.dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background-color: var(--cys-course-text);
+  box-shadow: 0 0 0 2px var(--cys-course-bg);
+  flex-shrink: 0;
+}
+
+.expandTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  min-block-size: 28px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.expandTrigger:hover {
+  opacity: 0.88;
+  transform: translateX(1px);
+}
+
+.expandTrigger:focus-visible {
+  outline: 2px solid var(--cys-color-primary-border);
+  outline-offset: 2px;
+}
+
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--cys-color-text-tertiary);
+  font-size: 11px;
+}

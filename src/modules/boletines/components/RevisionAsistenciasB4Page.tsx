@@ -3,22 +3,26 @@ import {
   Alert,
   App,
   Button,
-  Card,
   InputNumber,
   Space,
-  Spin,
-  Table,
   Tag,
   Typography,
 } from 'antd';
 import {
   ArrowLeftOutlined,
   CheckCircleOutlined,
-  ReloadOutlined,
   SaveOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { SectionLayout } from '../../../shared/components/SectionLayout';
+import ui from '../../../shared/styles/ui.module.css';
+import {
+  ContextBanner,
+  DataTableCard,
+  RefreshSyncButton,
+  SectionLayout,
+  StatePanel,
+} from '../../../shared/ui';
 import {
   asistenciasB4Service,
   AttendanceRevisionConflictError,
@@ -173,7 +177,7 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
       render: (_, row) => (
         <Space size={8}>
           {row.numeroOrden !== null && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            <Typography.Text type="secondary" className={ui.caption}>
               #{row.numeroOrden}
             </Typography.Text>
           )}
@@ -185,7 +189,7 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
     {
       title: 'Asistencias',
       key: 'asistencias',
-      width: 140,
+      width: 150,
       render: (_, row) => {
         const val = drafts[row.inscripcionId]?.asistencias ?? null;
         return isEditable ? (
@@ -194,8 +198,9 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
             max={180}
             precision={0}
             value={val}
+            aria-label={`Asistencias de ${row.nombreCompleto}`}
             onChange={(v) => handleFieldChange(row.inscripcionId, 'asistencias', v)}
-            style={{ width: '100%' }}
+            className={ui.fullWidth}
           />
         ) : (
           <Typography.Text>{val ?? '—'}</Typography.Text>
@@ -205,7 +210,7 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
     {
       title: 'Inasistencias',
       key: 'inasistencias',
-      width: 140,
+      width: 150,
       render: (_, row) => {
         const val = drafts[row.inscripcionId]?.inasistencias ?? null;
         return isEditable ? (
@@ -214,8 +219,9 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
             max={180}
             precision={0}
             value={val}
+            aria-label={`Inasistencias de ${row.nombreCompleto}`}
             onChange={(v) => handleFieldChange(row.inscripcionId, 'inasistencias', v)}
-            style={{ width: '100%' }}
+            className={ui.fullWidth}
           />
         ) : (
           <Typography.Text>{val ?? '—'}</Typography.Text>
@@ -225,7 +231,7 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
     {
       title: 'Llegadas tarde',
       key: 'llegadasTarde',
-      width: 150,
+      width: 160,
       render: (_, row) => {
         const val = drafts[row.inscripcionId]?.llegadasTarde ?? null;
         return isEditable ? (
@@ -234,8 +240,9 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
             max={180}
             precision={0}
             value={val}
+            aria-label={`Llegadas tarde de ${row.nombreCompleto}`}
             onChange={(v) => handleFieldChange(row.inscripcionId, 'llegadasTarde', v)}
-            style={{ width: '100%' }}
+            className={ui.fullWidth}
           />
         ) : (
           <Typography.Text>{val ?? '—'}</Typography.Text>
@@ -246,15 +253,12 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
 
   return (
     <SectionLayout
-      title={snapshot ? `Asistencias finales · ${snapshot.curso.nombre}` : 'Asistencias finales'}
+      title="Bimestres"
       icon={<CheckCircleOutlined />}
       actions={
-        <Space>
+        <Space size="middle" wrap>
           <Button icon={<ArrowLeftOutlined />} onClick={onBack}>
             Volver al tablero
-          </Button>
-          <Button icon={<ReloadOutlined />} onClick={() => void loadData()} loading={loading}>
-            Actualizar
           </Button>
           {isEditable && (
             <Button
@@ -267,15 +271,24 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
               Guardar cambios ({dirtyIds.length})
             </Button>
           )}
+          <RefreshSyncButton
+            loading={loading}
+            disabled={saving}
+            tooltip="Actualizar asistencias"
+            onClick={() => void loadData()}
+          />
         </Space>
       }
     >
       {loading && !snapshot ? (
-        <Card>
-          <Spin description="Cargando asistencias finales..." />
-        </Card>
+        <StatePanel variant="loading" description="Cargando asistencias finales..." />
       ) : snapshot ? (
-        <Space orientation="vertical" size={16} style={{ width: '100%' }}>
+        <div className={ui.page}>
+          <ContextBanner
+            icon={<TeamOutlined />}
+            title={`${snapshot.curso.nombre} · ${snapshot.curso.turno}`}
+            subtitle={`${snapshot.periodo.nombre} · Asistencias finales`}
+          />
           {conflict && (
             <Alert
               type="error"
@@ -297,17 +310,14 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
               description="Las asistencias finales de este curso todavía no fueron entregadas por la docente. Cuando se entreguen, Dirección podrá revisarlas y corregirlas aquí."
             />
           )}
-          <Card>
-            <Table
-              rowKey="inscripcionId"
-              size="middle"
-              pagination={false}
-              dataSource={snapshot.alumnos}
-              columns={columns}
-              scroll={{ x: 640 }}
-            />
-          </Card>
-        </Space>
+          <DataTableCard<AlumnoAsistenciaB4Row>
+            rowKey="inscripcionId"
+            pagination={false}
+            dataSource={snapshot.alumnos}
+            columns={columns}
+            scroll={{ x: 680 }}
+          />
+        </div>
       ) : null}
     </SectionLayout>
   );

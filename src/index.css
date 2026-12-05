@@ -84,74 +84,6 @@ h1, h2, h3, h4, h5, h6, .ant-typography-title {
 }
 
 
-.page-heading {
-  margin-bottom: 24px;
-}
-
-.page-heading .ant-typography {
-  margin-bottom: 4px;
-  letter-spacing: -0.6px;
-  font-weight: 700;
-}
-
-.page-subtitle {
-  color: #64748b;
-  font-size: 14px;
-}
-
-
-.kpi-card {
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  border-radius: 16px !important;
-  box-shadow: var(--card-shadow);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: rgba(37, 99, 235, 0.35);
-}
-
-.kpi-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-}
-
-.kpi-icon-wrapper.kpi-total {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-.kpi-icon-wrapper.kpi-ciclo {
-  background: #e0f2fe;
-  color: #0284c7;
-}
-
-.kpi-icon-wrapper.kpi-sync {
-  background: #f0fdf4;
-  color: #10b981;
-}
-
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.toolbar-search {
-  border-radius: 10px;
-}
 
 
 .ant-segmented {
@@ -169,76 +101,10 @@ h1, h2, h3, h4, h5, h6, .ant-typography-title {
 }
 
 
-.students-card {
-  overflow: hidden !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--card-shadow);
-  background: #ffffff;
-}
-
-.students-card .ant-card-body {
-  padding: 0 !important;
-}
-
-.students-table {
-  border-radius: 0 !important;
-}
-
-.students-table .ant-table,
-.students-table .ant-table-container,
-.students-table .ant-table-content {
-  border-radius: 0 !important;
-  border: none !important;
-}
-
-.students-table .ant-table-thead > tr > th {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #475569;
-  background: #f8fafc !important;
-  border-bottom: 1px solid #e2e8f0;
-}
-
 .cys-materias-table .ant-table-thead > tr > th {
   vertical-align: top !important;
   padding-top: 10px !important;
   padding-bottom: 10px !important;
-}
-
-.students-table .ant-table-thead > tr > th:first-child {
-  border-top-left-radius: 16px !important;
-  padding-left: 24px !important;
-}
-
-.students-table .ant-table-thead > tr > th:last-child {
-  border-top-right-radius: 16px !important;
-  padding-right: 24px !important;
-}
-
-.students-table .ant-table-tbody > tr > td:first-child {
-  padding-left: 24px !important;
-}
-
-.students-table .ant-table-tbody > tr > td:last-child {
-  padding-right: 24px !important;
-}
-
-.students-table .ant-table-tbody > tr > td {
-  padding-top: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
-  transition: background 0.15s ease;
-}
-
-.students-table .ant-table-tbody > tr:hover > td {
-  background: #eff6ff !important;
-}
-
-.students-table .ant-table-pagination {
-  margin: 16px 24px !important;
 }
 
 .student-avatar {
@@ -821,10 +687,6 @@ h1, h2, h3, h4, h5, h6, .ant-typography-title {
 
 
 @media (max-width: 768px) {
-  .toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
   .login-page {
     padding: 0;
     min-height: 100dvh;

@@ -1,0 +1,73 @@
+.stageTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.progressCell {
+  inline-size: 100%;
+}
+
+.progressMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 5px;
+}
+
+.progressCount {
+  font-size: 12.5px;
+}
+
+.progressPercent {
+  font-size: 12.5px;
+}
+
+.percentSuccess {
+  color: var(--cys-color-success-text);
+}
+
+.percentWarning {
+  color: var(--cys-color-warning-text);
+}
+
+.percentMuted {
+  color: var(--cys-color-text-description);
+}
+
+.percentPrimary {
+  color: var(--cys-color-text);
+}
+
+.progressSkeleton :global(.ant-progress-inner) {
+  background: linear-gradient(
+    90deg,
+    var(--cys-color-fill-secondary) 25%,
+    var(--cys-color-fill-tertiary) 50%,
+    var(--cys-color-fill-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: progressShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes progressShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressSkeleton :global(.ant-progress-inner) {
+    animation: none;
+  }
+}
