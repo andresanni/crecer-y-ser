@@ -1,21 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  App,
-  Button,
-  Card,
-  Col,
-  Result,
-  Row,
-  Space,
-  Spin,
-  Typography,
-} from 'antd';
-import {
-  CalendarOutlined,
-  CheckCircleFilled,
-  UserOutlined,
-} from '@ant-design/icons';
+import { App, Button, Card, Result } from 'antd';
+import { CalendarOutlined, UserOutlined } from '@ant-design/icons';
 import ui from '../../../shared/styles/ui.module.css';
+import { PublicPortalHeader, StatePanel } from '../../../shared/ui';
 import { createMagicLinkGradebookAccess } from '../models/gradebookAccess.model';
 import type { GradebookSubmissionResult } from '../models/gradebookDataSource.model';
 import {
@@ -24,9 +11,6 @@ import {
   type TeacherGradebookContext,
 } from '../services/accesoDocente.service';
 import { VistaPorAlumno } from './VistaPorAlumno';
-import styles from './CargaDocentePublicaPage.module.css';
-
-const { Title, Text } = Typography;
 
 export const CargaDocentePublicaPage: React.FC = () => {
   const { message } = App.useApp();
@@ -137,9 +121,11 @@ export const CargaDocentePublicaPage: React.FC = () => {
   if (loading) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.loadingPanel}>
-          <Spin size="large" description="Validando el acceso y preparando la planilla..." />
-        </Card>
+        <StatePanel
+          variant="loading"
+          description="Validando el acceso y preparando la planilla..."
+          className={ui.operationalContent}
+        />
       </div>
     );
   }
@@ -147,7 +133,7 @@ export const CargaDocentePublicaPage: React.FC = () => {
   if (submission) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.emptyPanel}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
             status="success"
             title="Bimestre enviado correctamente"
@@ -161,7 +147,7 @@ export const CargaDocentePublicaPage: React.FC = () => {
   if (error || !context || !access) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.emptyPanel}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
             status="403"
             title="Enlace no disponible"
@@ -177,67 +163,32 @@ export const CargaDocentePublicaPage: React.FC = () => {
 
   return (
     <div className={ui.publicPage}>
-      <Card
-        className={`${ui.operationalContent} ${styles.publicHeaderCard}`}
-        styles={{ body: { padding: '18px 24px' } }}
-      >
-        <Row justify="space-between" align="middle" gutter={[16, 16]}>
-          <Col xs={24} lg={13}>
-            <div className={styles.teacherContainer}>
-              <div className={styles.schoolLogo}>
-                <img
-                  src="/isotype.png"
-                  alt="Colegio Crecer y Ser"
-                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                />
-              </div>
-              <div>
-                <Space size={6} align="center">
-                  <CheckCircleFilled style={{ color: '#6ee7b7' }} />
-                  <Text style={{ color: '#bfdbfe', fontSize: 12, fontWeight: 700 }}>
-                    COLEGIO CRECER Y SER · ACCESO DOCENTE
-                  </Text>
-                </Space>
-                <Title level={3} className={styles.teacherTitle}>
-                  {acceso.docenteNombre}
-                </Title>
-                <Text style={{ color: '#e0e7ff' }}>Carga de boletín</Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} lg={11}>
-            <div className={styles.metadataContainer}>
-              <div className={styles.courseCard}>
-                <UserOutlined style={{ fontSize: 18, color: '#bfdbfe' }} />
-                <div>
-                  <Text style={{ display: 'block', color: '#bfdbfe', fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
-                    GRADO Y TURNO
-                  </Text>
-                  <Text style={{ display: 'block', color: '#ffffff', fontSize: 16, fontWeight: 800, lineHeight: 1.3 }}>
-                    {curso.nombre} · {curso.turno}
-                  </Text>
-                </div>
-              </div>
-              <div className={styles.periodCard}>
-                <CalendarOutlined style={{ fontSize: 18, color: '#dbeafe' }} />
-                <div>
-                  <Text style={{ display: 'block', color: '#dbeafe', fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
-                    PERÍODO
-                  </Text>
-                  <Text style={{ display: 'block', color: '#ffffff', fontSize: 16, fontWeight: 800, lineHeight: 1.3 }}>
-                    {periodo.nombre}
-                  </Text>
-                </div>
-              </div>
-            </div>
-          </Col>
-        </Row>
-      </Card>
+      <PublicPortalHeader
+        className={ui.operationalContent}
+        teacherName={acceso.docenteNombre}
+        subtitle="Carga de boletín"
+        scopeItems={[
+          {
+            key: 'course',
+            icon: <UserOutlined />,
+            label: 'Grado y turno',
+            value: `${curso.nombre} · ${curso.turno}`,
+          },
+          {
+            key: 'period',
+            icon: <CalendarOutlined />,
+            label: 'Período',
+            value: periodo.nombre,
+          },
+        ]}
+      />
 
       {alumnos.length === 0 ? (
-        <Card className={ui.emptyPanel}>
-          <Text type="secondary">No hay estudiantes para evaluar en este bimestre.</Text>
-        </Card>
+        <StatePanel
+          variant="empty"
+          description="No hay estudiantes para evaluar en este bimestre."
+          className={ui.operationalContent}
+        />
       ) : (
         <VistaPorAlumno
           periodoId={periodo.id}

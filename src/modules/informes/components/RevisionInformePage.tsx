@@ -31,6 +31,7 @@ import {
   SectionLayout,
   StatePanel,
 } from '../../../shared/ui';
+import { getCourseVisualConfig } from '../../../shared/utils/courseVisuals';
 import {
   formatDesempenoGeneralShortLabel,
   formatMateriaNombreUI,
@@ -388,6 +389,7 @@ export const RevisionInformePage: React.FC<RevisionInformePageProps> = ({
         <>
           <ContextBanner
             icon={<TeamOutlined />}
+            accentColor={getCourseVisualConfig(review.curso.nombre).textColor}
             title={
               <>
                 {review.curso.nombre} · {review.curso.turno}

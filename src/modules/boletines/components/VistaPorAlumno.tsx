@@ -1,4 +1,6 @@
 import ui from '../../../shared/styles/ui.module.css';
+import { PendingChangesDock, StickyStudentBar } from '../../../shared/ui';
+import { getCourseVisualConfig } from '../../../shared/utils/courseVisuals';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Alert,
@@ -28,8 +30,6 @@ import {
   SaveOutlined,
   BookOutlined,
   BulbOutlined,
-  LeftOutlined,
-  RightOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
@@ -1168,33 +1168,24 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
           )}
         />
       )}
-      { }
       {currentAlumno && (
-        <div
+        <StickyStudentBar
           ref={studentBannerRef}
-          className={`${ui.operationalContent} ${styles.studentBanner}`}
-        >
-          { }
-          <div className={styles.studentNavigation}>
-            {showingPreviousSnapshot && (
-              <Typography.Text type="secondary" className={styles.studentRefreshStatus}>
-                {alumnoResult.key === alumnoRequestKey && alumnoResult.failed
-                  ? 'Actualización pendiente'
-                  : 'Actualizando libreta…'}
-              </Typography.Text>
-            )}
-            <Tooltip title="Alumno anterior">
-              <Button
-                type="text"
-                icon={<LeftOutlined style={{ fontSize: 11 }} />}
-                onClick={handlePrevStudent}
-                disabled={isFirst || studentNavigationDisabled}
-                style={{ borderRadius: 8, fontSize: 11.5, fontWeight: 600, color: 'var(--cys-color-text-description)' }}
-              >
-                Anterior
-              </Button>
-            </Tooltip>
-            {access.mode === 'magic-link' ? (
+          className={ui.operationalContent}
+          accentColor={cursoNombre ? getCourseVisualConfig(cursoNombre).textColor : undefined}
+          statusNotice={
+            showingPreviousSnapshot
+              ? alumnoResult.key === alumnoRequestKey && alumnoResult.failed
+                ? 'Actualización pendiente'
+                : 'Actualizando libreta…'
+              : undefined
+          }
+          prevDisabled={isFirst || studentNavigationDisabled}
+          nextDisabled={isLast || studentNavigationDisabled}
+          onPrev={handlePrevStudent}
+          onNext={handleNextStudent}
+          selector={
+            access.mode === 'magic-link' ? (
               <Popover
               open={stickySelectorOpen}
               onOpenChange={setStickySelectorOpen}
@@ -1321,44 +1312,35 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
             >
               {studentIdentity}
             </Popover>
-            ) : studentIdentity}
-            <Tooltip title="Alumno siguiente">
-              <Button
-                type="text"
-                onClick={handleNextStudent}
-                disabled={isLast || studentNavigationDisabled}
-                style={{ borderRadius: 8, fontSize: 11.5, fontWeight: 600, color: 'var(--cys-color-text-description)' }}
-              >
-                Siguiente <RightOutlined style={{ fontSize: 11 }} />
-              </Button>
-            </Tooltip>
-          </div>
-
-          <div className={styles.studentActions}>
-            {reviewControls}
-            {access.mode === 'magic-link' && (
-              <Button
-                icon={<DashboardOutlined className={ui.primary} />}
-                onClick={() => setDrawerResumenOpen(true)}
-                style={{ borderRadius: 8, fontWeight: 600 }}
-              >
-                Guía del Curso
-              </Button>
-            )}
-            {access.canSubmitPeriod && (
-              <Button
-                type="primary"
-                icon={<SendOutlined />}
-                onClick={handleSubmitPeriod}
-                loading={submittingPeriod}
-                disabled={!periodIsComplete || hasChanges}
-                style={{ borderRadius: 8, fontWeight: 600 }}
-              >
-                Enviar bimestre
-              </Button>
-            )}
-          </div>
-        </div>
+            ) : (
+              studentIdentity
+            )
+          }
+          actions={
+            <>
+              {reviewControls}
+              {access.mode === 'magic-link' && (
+                <Button
+                  icon={<DashboardOutlined className={ui.primary} />}
+                  onClick={() => setDrawerResumenOpen(true)}
+                >
+                  Guía del Curso
+                </Button>
+              )}
+              {access.canSubmitPeriod && (
+                <Button
+                  type="primary"
+                  icon={<SendOutlined />}
+                  onClick={handleSubmitPeriod}
+                  loading={submittingPeriod}
+                  disabled={!periodIsComplete || hasChanges}
+                >
+                  Enviar bimestre
+                </Button>
+              )}
+            </>
+          }
+        />
       )}
       { }
       {access.canEditStudentSupport && (
@@ -2213,57 +2195,30 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
         </div>
       )}
 
-      { }
       {hasChanges && !readOnly && (
-        <div
-          className={`${ui.operationalContent} cys-floating-action-bar`}
-          style={{
-            position: 'sticky',
-            bottom: 16,
-            left: 0,
-            right: 0,
-            zIndex: 100,
-            background: 'var(--cys-color-bg-container, #ffffff)',
-            border: '1.5px solid #3b82f6',
-            borderRadius: 14,
-            padding: '10px 16px',
-            boxShadow: '0 10px 30px -10px rgba(37, 99, 235, 0.25)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-            flexWrap: 'wrap',
-            marginTop: 20,
-          }}
-        >
-          <Space size={8}>
-            <ExclamationCircleOutlined style={{ color: 'var(--cys-color-primary-text)', fontSize: 18 }} />
-            <Typography.Text strong style={{ fontSize: 13.5, color: 'var(--cys-color-text)' }}>
-              Cambios sin guardar
-            </Typography.Text>
-          </Space>
-
-          <Space size={10}>
-            <Button
-              onClick={() => void loadAlumnoData()}
-              disabled={saving || hasRevisionConflict || saveOutcomeUnknown}
-              style={{ borderRadius: 8, fontWeight: 600 }}
-            >
-              Descartar
-            </Button>
-            <Button
-              type="primary"
-              icon={<SaveOutlined />}
-              onClick={handleSave}
-              loading={saving}
-              disabled={hasRevisionConflict || saveOutcomeUnknown}
-              className="btn-primary-gradient"
-              style={{ borderRadius: 8, fontWeight: 600, paddingInline: 20 }}
-            >
-              Guardar Cambios
-            </Button>
-          </Space>
-        </div>
+        <PendingChangesDock
+          className={ui.operationalContent}
+          statusText="Cambios sin guardar"
+          actions={
+            <>
+              <Button
+                onClick={() => void loadAlumnoData()}
+                disabled={saving || hasRevisionConflict || saveOutcomeUnknown}
+              >
+                Descartar
+              </Button>
+              <Button
+                type="primary"
+                icon={<SaveOutlined />}
+                onClick={handleSave}
+                loading={saving}
+                disabled={hasRevisionConflict || saveOutcomeUnknown}
+              >
+                Guardar Cambios
+              </Button>
+            </>
+          }
+        />
       )}
 
       { }

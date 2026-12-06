@@ -26,14 +26,14 @@ import {
   EditOutlined,
   ExclamationCircleOutlined,
   FilterOutlined,
-  LeftOutlined,
-  RightOutlined,
   SaveOutlined,
   SearchOutlined,
   SendOutlined,
   TrophyOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
+import { PendingChangesDock, StickyStudentBar } from '../../../shared/ui';
+import { getCourseVisualConfig } from '../../../shared/utils/courseVisuals';
 import {
   classifyInformeItemTone,
   computeLiveStudentSemaforo,
@@ -627,25 +627,21 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
 
   return (
     <div className={styles.wrapper}>
-      {(submitActionControl || reviewControls) && (
-        <div className={styles.mobileActionsBar}>
-          {submitActionControl}
-          {reviewControls}
-        </div>
-      )}
-
-      <Card ref={studentToolbarRef} className={styles.studentToolbar}>
-        <div className={styles.toolbarRow}>
-          <div className={styles.studentNavGroup}>
-            <Button
-              icon={<LeftOutlined />}
-              disabled={currentIndex <= 0 || studentNavigationDisabled || saving}
-              onClick={() => {
-                if (currentIndex > 0) switchStudent(alumnos[currentIndex - 1].inscripcionId);
-              }}
-              aria-label="Alumno anterior"
-              className={styles.navArrowButton}
-            />
+      <StickyStudentBar
+        ref={studentToolbarRef}
+        accentColor={cursoNombre ? getCourseVisualConfig(cursoNombre).textColor : undefined}
+        prevDisabled={currentIndex <= 0 || studentNavigationDisabled || saving}
+        nextDisabled={currentIndex < 0 || currentIndex >= alumnos.length - 1 || studentNavigationDisabled || saving}
+        onPrev={() => {
+          if (currentIndex > 0) switchStudent(alumnos[currentIndex - 1].inscripcionId);
+        }}
+        onNext={() => {
+          if (currentIndex >= 0 && currentIndex < alumnos.length - 1) {
+            switchStudent(alumnos[currentIndex + 1].inscripcionId);
+          }
+        }}
+        selector={
+          <>
             <Select
               showSearch
               filterOption={(input, option) => {
@@ -717,26 +713,18 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
                 <DownOutlined className={styles.mobileStudentTriggerArrow} />
               </span>
             </button>
-            <Button
-              icon={<RightOutlined />}
-              disabled={currentIndex < 0 || currentIndex >= alumnos.length - 1 || studentNavigationDisabled || saving}
-              onClick={() => {
-                if (currentIndex >= 0 && currentIndex < alumnos.length - 1) {
-                  switchStudent(alumnos[currentIndex + 1].inscripcionId);
-                }
-              }}
-              aria-label="Alumno siguiente"
-              className={styles.navArrowButton}
-            />
-          </div>
-
-          <div className={styles.desktopToolbarActions}>
-            {progressActionControl}
-            {submitActionControl}
-            {reviewControls}
-          </div>
-        </div>
-      </Card>
+          </>
+        }
+        actions={
+          progressActionControl || submitActionControl || reviewControls ? (
+            <>
+              {progressActionControl}
+              {submitActionControl}
+              {reviewControls}
+            </>
+          ) : undefined
+        }
+      />
 
       {revisionConflict && (
         <Alert
@@ -1190,34 +1178,27 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
       )}
 
       {hasChanges && (
-        <div className={`cys-floating-action-bar ${styles.floatingActionBar}`}>
-          <div className={styles.floatingActionStatus}>
-            <ExclamationCircleOutlined style={{ color: 'var(--cys-color-primary-text)', fontSize: 18 }} />
-            <Text strong className={styles.floatingActionText}>
-              Cambios sin guardar
-              {currentAlumno ? ` · ${currentAlumno.nombreCompleto}` : ''}
-            </Text>
-          </div>
-
-          <div className={styles.floatingActionButtons}>
-            <Button
-              onClick={handleDiscardChanges}
-              disabled={saving}
-              className={styles.floatingActionDiscardBtn}
-            >
-              Descartar
-            </Button>
-            <Button
-              type="primary"
-              icon={<SaveOutlined />}
-              onClick={() => void handleSaveCurrentStudent()}
-              loading={saving}
-              className={`btn-primary-gradient ${styles.floatingActionSaveBtn}`}
-            >
-              {readOnly ? 'Guardar corrección' : 'Guardar Cambios'}
-            </Button>
-          </div>
-        </div>
+        <PendingChangesDock
+          statusText={`Cambios sin guardar${currentAlumno ? ` · ${currentAlumno.nombreCompleto}` : ''}`}
+          actions={
+            <>
+              <Button
+                onClick={handleDiscardChanges}
+                disabled={saving}
+              >
+                Descartar
+              </Button>
+              <Button
+                type="primary"
+                icon={<SaveOutlined />}
+                onClick={() => void handleSaveCurrentStudent()}
+                loading={saving}
+              >
+                {readOnly ? 'Guardar corrección' : 'Guardar Cambios'}
+              </Button>
+            </>
+          }
+        />
       )}
 
       <Drawer

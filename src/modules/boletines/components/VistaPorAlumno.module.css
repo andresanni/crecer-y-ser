@@ -1,32 +1,9 @@
-.studentBanner {
-  align-items: center;
-  background: var(--cys-color-bg-container);
-  border: 1px solid var(--cys-color-primary-border);
-  border-radius: var(--cys-border-radius-lg);
-  box-shadow: var(--card-shadow);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 10px 16px;
-  position: sticky;
-  top: 0;
-  z-index: 105;
-}
-
-.studentNavigation,
-.studentActions {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
 .studentIdentity {
   align-items: center;
   border-radius: var(--cys-border-radius-sm);
   display: flex;
   gap: 10px;
+  margin-inline: auto;
   min-width: 0;
   padding: 4px 10px;
 }
@@ -413,28 +390,6 @@
 }
 
 @media (max-width: 575px) {
-  .studentBanner {
-    align-items: stretch;
-    gap: 8px;
-    padding: 8px 10px;
-  }
-
-  .studentNavigation {
-    align-items: center;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 4px;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .studentNavigation > :global(.ant-btn) {
-    flex-shrink: 0;
-    font-size: 11.5px;
-    height: 32px;
-    padding: 4px 6px !important;
-  }
-
   .studentIdentity {
     flex: 1 1 auto;
     gap: 6px;
@@ -456,19 +411,6 @@
 
   .studentProgressBar {
     display: none !important;
-  }
-
-  .studentActions {
-    display: flex;
-    gap: 8px;
-    justify-content: stretch;
-    width: 100%;
-  }
-
-  .studentActions > :global(.ant-btn) {
-    flex: 1 1 auto;
-    height: 38px;
-    justify-content: center;
   }
 
   .evaluationCard:global(.ant-card) :global(.ant-card-body) {
@@ -595,28 +537,6 @@
   .generalGradeTitle {
     flex: 1 1 auto;
     min-width: 0;
-    width: 100%;
-  }
-
-  :global(.cys-floating-action-bar) {
-    bottom: 8px !important;
-    gap: 10px !important;
-    margin-top: 14px !important;
-    padding: 8px 12px !important;
-  }
-
-  :global(.cys-floating-action-bar) > :global(.ant-space):last-child {
-    display: flex;
-    justify-content: stretch;
-    width: 100%;
-  }
-
-  :global(.cys-floating-action-bar) > :global(.ant-space):last-child > :global(.ant-space-item) {
-    flex: 1;
-  }
-
-  :global(.cys-floating-action-bar) > :global(.ant-space):last-child button {
-    height: 40px;
     width: 100%;
   }
 

@@ -540,7 +540,7 @@ const GestorEnlacesInformesModalSession: React.FC<GestorEnlacesInformesModalProp
                         icon={<LinkOutlined />}
                         loading={creating}
                         disabled={isSubmitDisabled}
-                        className={`btn-primary-gradient ${styles.submitButton}`}
+                        className={styles.submitButton}
                       >
                         {selectedCourseIds.length > 1
                           ? `Generar enlace (${selectedCourseIds.length})`
@@ -620,7 +620,7 @@ const GestorEnlacesInformesModalSession: React.FC<GestorEnlacesInformesModalProp
                         icon={<LinkOutlined />}
                         loading={creating}
                         disabled={isSubmitDisabled}
-                        className={`btn-primary-gradient ${styles.submitButton}`}
+                        className={styles.submitButton}
                       >
                         Generar enlace
                       </Button>

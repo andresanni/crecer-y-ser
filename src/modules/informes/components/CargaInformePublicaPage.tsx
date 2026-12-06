@@ -4,12 +4,9 @@ import {
   App,
   Button,
   Card,
-  Col,
   Modal,
   Result,
-  Row,
   Space,
-  Spin,
   Tag,
   Typography,
 } from 'antd';
@@ -23,6 +20,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import ui from '../../../shared/styles/ui.module.css';
+import { PublicPortalHeader, StatePanel } from '../../../shared/ui';
 import { formatMateriaNombreUI, isInicialCursoInforme, TIPOS_INFORME_META } from '../models/informe.model';
 import { createMagicLinkInformeAccess } from '../models/informeAccess.model';
 import type { InformeSubmissionResult } from '../models/informeDataSource.model';
@@ -34,7 +32,7 @@ import {
 import { VistaInformePorAlumno } from './VistaInformePorAlumno';
 import styles from './CargaInformePublicaPage.module.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export const CargaInformePublicaPage: React.FC = () => {
   const { message, modal } = App.useApp();
@@ -198,9 +196,11 @@ export const CargaInformePublicaPage: React.FC = () => {
   if (loading) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.loadingPanel}>
-          <Spin size="large" description="Validando el acceso y preparando el informe..." />
-        </Card>
+        <StatePanel
+          variant="loading"
+          description="Validando el acceso y preparando el informe..."
+          className={ui.operationalContent}
+        />
       </div>
     );
   }
@@ -208,7 +208,7 @@ export const CargaInformePublicaPage: React.FC = () => {
   if (submission) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.emptyPanel}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
             status="success"
             title="Informes enviados correctamente"
@@ -222,7 +222,7 @@ export const CargaInformePublicaPage: React.FC = () => {
   if (error || !context || !access) {
     return (
       <div className={ui.publicPage}>
-        <Card className={ui.emptyPanel}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
             status="403"
             title="Enlace no disponible"
@@ -256,53 +256,29 @@ export const CargaInformePublicaPage: React.FC = () => {
 
   return (
     <div className={ui.publicPage}>
-      <Card
-        className={`${ui.operationalContent} ${styles.publicHeaderCard}`}
-        styles={{ body: { padding: '16px 22px' } }}
-      >
-        <Row justify="space-between" align="middle" gutter={[20, 14]}>
-          <Col xs={24} md={13} lg={14}>
-            <div className={styles.teacherContainer}>
-              <div className={styles.schoolLogo}>
-                <img
-                  src="/isotype.png"
-                  alt="Colegio Crecer y Ser"
-                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                />
-              </div>
-              <div>
-                <Title level={3} className={styles.teacherTitle}>
-                  {teacherFullName}
-                </Title>
-                <Text className={styles.headerSubtitle}>
-                  {tipoMeta?.titulo || 'Informe pedagógico'} · Ciclo {ciclo.ano}
-                </Text>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} md={11} lg={10}>
-            <div className={styles.scopeContainer}>
-              <div className={styles.scopeCard}>
-                {materia && (
-                  <>
-                    <div className={styles.scopeItem}>
-                      <BookOutlined className={styles.scopeIcon} />
-                      <span className={styles.scopeMainText}>{formatMateriaNombreUI(materia.nombre)}</span>
-                    </div>
-                    <div className={styles.scopeDivider} />
-                  </>
-                )}
-                <div className={styles.scopeItem}>
-                  <UserOutlined className={styles.scopeIcon} />
-                  <span className={materia ? styles.scopeSecondaryText : styles.scopeMainText}>
-                    {curso.nombre} · {curso.turno}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Col>
-        </Row>
-      </Card>
+      <PublicPortalHeader
+        className={ui.operationalContent}
+        teacherName={teacherFullName}
+        subtitle={`${tipoMeta?.titulo || 'Informe pedagógico'} · Ciclo ${ciclo.ano}`}
+        scopeItems={[
+          ...(materia
+            ? [
+                {
+                  key: 'subject',
+                  icon: <BookOutlined />,
+                  label: 'Asignatura',
+                  value: formatMateriaNombreUI(materia.nombre),
+                },
+              ]
+            : []),
+          {
+            key: 'course',
+            icon: <UserOutlined />,
+            label: isInicialCursoInforme({ nombre: curso.nombre }) ? 'Sala y turno' : 'Grado y turno',
+            value: `${curso.nombre} · ${curso.turno}`,
+          },
+        ]}
+      />
 
       {lastDeliveredBanner && (
         <Alert
@@ -466,9 +442,11 @@ export const CargaInformePublicaPage: React.FC = () => {
       )}
 
       {alumnos.length === 0 ? (
-        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
-          <Text type="secondary">No hay estudiantes evaluables en este informe.</Text>
-        </Card>
+        <StatePanel
+          variant="empty"
+          description="No hay estudiantes evaluables en este informe."
+          className={ui.operationalContent}
+        />
       ) : (
         <VistaInformePorAlumno
           key={instancia.id}

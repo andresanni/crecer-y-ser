@@ -1,0 +1,105 @@
+.dock {
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--cys-color-primary);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px -10px rgba(37, 99, 235, 0.28);
+  animation: dockSlideUp 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sticky {
+  position: sticky;
+  inset-block-end: 16px;
+  inline-size: 100%;
+  margin-block-start: 16px;
+}
+
+.fixed {
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: min(980px, calc(100dvw - 24px));
+  animation: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.statusIcon {
+  color: var(--cys-color-primary-text);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.statusText {
+  font-size: 13.5px;
+  color: var(--cys-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes dockSlideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .dock {
+    padding: 10px 12px;
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sticky {
+    inset-block-end: 10px;
+  }
+
+  .fixed {
+    inset-block-end: 10px;
+    inline-size: calc(100dvw - 20px);
+  }
+
+  .actions {
+    inline-size: 100%;
+    gap: 8px;
+  }
+
+  .actions > :global(.ant-btn) {
+    flex: 1 1 0;
+    min-block-size: 40px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
+  }
+}

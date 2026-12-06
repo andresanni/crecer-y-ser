@@ -295,7 +295,7 @@ const GestorEnlacesAsistenciasB4Session: React.FC<GestorEnlacesAsistenciasB4Moda
                     icon={<LinkOutlined />}
                     loading={submitting}
                     disabled={cursosHabilitados.length === 0}
-                    className={`btn-primary-gradient ${styles.submitButton}`}
+                    className={styles.submitButton}
                   >
                     Generar enlace
                   </Button>

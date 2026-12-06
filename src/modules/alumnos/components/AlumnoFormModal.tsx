@@ -1605,7 +1605,6 @@ const AlumnoFormModalSession: React.FC<AlumnoFormModalProps> = ({
             type="primary"
             onClick={handleNextStep}
             disabled={submitting}
-            className="btn-primary-gradient"
           >
             Continuar <RightOutlined />
           </Button>
@@ -1617,7 +1616,6 @@ const AlumnoFormModalSession: React.FC<AlumnoFormModalProps> = ({
             disabled={submitting || (isEditing && loadingResponsable) || loadingMetadata}
             onClick={handleOk}
             icon={<CheckOutlined />}
-            className="btn-primary-gradient"
           >
             {isEditing ? 'Guardar cambios' : 'Registrar alumno'}
           </Button>

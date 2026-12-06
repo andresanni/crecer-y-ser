@@ -26,8 +26,8 @@
   transform: translate3d(-50%, 24px, 0) scale(var(--notification-scale, 1));
 }
 
-:global(body:has(.cys-floating-action-bar, [data-cys-floating-dock="true"])) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
-  --cys-toast-bottom-offset: 92px;
+:global(body:has([data-cys-floating-dock="true"])) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
+  --cys-toast-bottom-offset: 96px;
 }
 
 @media (max-width: 767px) {
@@ -36,12 +36,8 @@
     padding-inline: 16px;
   }
 
-  :global(body:has(.cys-floating-action-bar)) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
-    --cys-toast-bottom-offset: 132px;
-  }
-
   :global(body:has([data-cys-floating-dock="true"])) .bottomToastList:global(.ant-message.ant-message-list.ant-message-top) {
-    --cys-toast-bottom-offset: 168px;
+    --cys-toast-bottom-offset: 148px;
   }
 }
 

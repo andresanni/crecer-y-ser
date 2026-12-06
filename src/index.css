@@ -745,24 +745,6 @@ h1, h2, h3, h4, h5, h6, .ant-typography-title {
   background: rgba(37, 99, 235, 0.04) !important;
 }
 
-
-.cys-floating-action-bar {
-  animation: cys-slide-up 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(8px);
-}
-
-@keyframes cys-slide-up {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-
 .cys-grade-select.cys-grade-alcanzado .ant-select-selector {
   background-color: #ffffff !important;
   border: 1.5px solid #0284c7 !important;

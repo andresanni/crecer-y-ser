@@ -375,7 +375,7 @@ const GestorEnlacesModalSession: React.FC<GestorEnlacesModalProps> = ({
                     htmlType="submit"
                     icon={<LinkOutlined />}
                     loading={creating}
-                    className={`btn-primary-gradient ${styles.submitButton}`}
+                    className={styles.submitButton}
                   >
                     Generar enlace
                   </Button>

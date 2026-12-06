@@ -23,6 +23,7 @@ import {
   SectionLayout,
   StatePanel,
 } from '../../../shared/ui';
+import { getCourseVisualConfig } from '../../../shared/utils/courseVisuals';
 import {
   asistenciasB4Service,
   AttendanceRevisionConflictError,
@@ -286,6 +287,7 @@ export const RevisionAsistenciasB4Page: React.FC<RevisionAsistenciasB4PageProps>
         <div className={ui.page}>
           <ContextBanner
             icon={<TeamOutlined />}
+            accentColor={getCourseVisualConfig(snapshot.curso.nombre).textColor}
             title={`${snapshot.curso.nombre} · ${snapshot.curso.turno}`}
             subtitle={`${snapshot.periodo.nombre} · Asistencias finales`}
           />

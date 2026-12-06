@@ -1,0 +1,180 @@
+.card:global(.ant-card) {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%);
+  border: none;
+  border-radius: var(--cys-border-radius-lg);
+  box-shadow: 0 8px 24px -6px rgba(30, 58, 138, 0.28);
+  color: #ffffff;
+}
+
+.body {
+  padding: 18px 24px !important;
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-inline-size: 0;
+  flex: 1 1 300px;
+}
+
+.crest {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  inline-size: 56px;
+  block-size: 56px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+}
+
+.crestImg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.identityText {
+  min-inline-size: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 2px;
+  color: #bfdbfe;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.eyebrowIcon {
+  color: #6ee7b7;
+  font-size: 13px;
+}
+
+.title:global(.ant-typography) {
+  margin: 0;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.subtitle {
+  display: block;
+  margin-block-start: 2px;
+  color: #e0e7ff;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.scopeGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+
+.scopePill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 156px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+.scopeIcon {
+  color: #bfdbfe;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.scopeContent {
+  min-inline-size: 0;
+}
+
+.scopeLabel {
+  display: block;
+  color: #bfdbfe;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.scopeValue {
+  display: block;
+  margin-block-start: 2px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  .body {
+    padding: 14px 16px !important;
+  }
+
+  .identity {
+    gap: 12px;
+    flex-basis: 100%;
+  }
+
+  .crest {
+    flex: 0 0 46px;
+    inline-size: 46px;
+    block-size: 46px;
+  }
+
+  .title:global(.ant-typography) {
+    font-size: 18.5px;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+  }
+
+  .scopeGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    inline-size: 100%;
+    gap: 8px;
+  }
+
+  .scopePill {
+    min-inline-size: 0;
+    padding: 8px 11px;
+  }
+
+  .scopeValue {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .scopeGrid {
+    grid-template-columns: 1fr;
+  }
+}

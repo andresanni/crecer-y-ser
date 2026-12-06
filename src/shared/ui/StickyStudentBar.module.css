@@ -1,0 +1,80 @@
+.bar {
+  position: sticky;
+  inset-block-start: 8px;
+  z-index: 105;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  border-radius: var(--cys-border-radius-lg);
+  border: 1px solid var(--cys-color-primary-border);
+  border-inline-start: 3.5px solid var(--cys-student-bar-accent, var(--cys-color-primary));
+  background: var(--cys-color-bg-container);
+  box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.12);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 420px;
+  min-inline-size: 0;
+}
+
+.selectorSlot {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.navButton {
+  flex-shrink: 0;
+}
+
+.statusNotice {
+  font-size: 12px;
+  color: var(--cys-color-text-description);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    inset-block-start: 4px;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .navigation {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .navButton {
+    padding-inline: 8px !important;
+  }
+
+  .navLabel {
+    display: none;
+  }
+
+  .actions {
+    inline-size: 100%;
+    justify-content: stretch;
+  }
+
+  .actions > :global(.ant-btn) {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

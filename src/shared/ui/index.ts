@@ -24,3 +24,11 @@ export {
   type RefreshSyncButtonProps,
 } from './WorkflowIndicators';
 export { StatePanel, type StatePanelProps } from './StatePanel';
+export {
+  PublicPortalHeader,
+  type PublicPortalHeaderProps,
+  type PublicPortalScopeItem,
+} from './PublicPortalHeader';
+export { StickyStudentBar, type StickyStudentBarProps } from './StickyStudentBar';
+export { PendingChangesDock, type PendingChangesDockProps } from './PendingChangesDock';
+

@@ -6,6 +6,7 @@ import {
 import { Alert, Button, Card, Col, Empty, Row, Segmented, Tag, Tooltip, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ContextBanner, ReviewStudentCard } from '../../../shared/ui';
+import { getCourseVisualConfig } from '../../../shared/utils/courseVisuals';
 import {
   formatCalificacionBoletinShortLabel,
   type AlumnoInscriptoRow,
@@ -44,6 +45,7 @@ export const RevisionCursoHeader: React.FC<RevisionCursoHeaderProps> = ({
     icon={<TeamOutlined />}
     title={cursoNombre}
     subtitle={periodoNombre}
+    accentColor={getCourseVisualConfig(cursoNombre).textColor}
   />
 );
 

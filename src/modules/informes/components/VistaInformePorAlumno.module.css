@@ -7,44 +7,9 @@
   margin: 0 auto;
 }
 
-.studentToolbar {
-  position: sticky;
-  top: 10px;
-  z-index: 105;
-  border-radius: 14px;
-  border: 1px solid var(--cys-color-border-secondary);
-  background: var(--cys-color-bg-container);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-}
-
-.studentToolbar :global(.ant-card-body) {
-  padding: 14px 18px;
-}
-
-.toolbarRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.studentNavGroup {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 450px;
-  max-width: 650px;
-  min-width: 0;
-}
-
-.navArrowButton {
-  flex-shrink: 0;
-}
-
 .studentSelect {
   flex: 1 1 auto;
-  min-width: 280px;
+  min-width: 220px;
   max-width: 100%;
 }
 
@@ -86,17 +51,6 @@
   font-size: 11.5px;
   border-radius: 6px;
   flex-shrink: 0;
-}
-
-.desktopToolbarActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.mobileActionsBar {
-  display: none;
 }
 
 .mobileStudentTrigger {
@@ -488,55 +442,6 @@
   flex-wrap: wrap;
 }
 
-.floatingActionBar {
-  position: sticky;
-  bottom: 16px;
-  z-index: 100;
-  background: var(--cys-color-bg-container, #ffffff);
-  border: 1.5px solid var(--cys-color-primary, #2563eb);
-  border-radius: 14px;
-  padding: 10px 18px;
-  box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.28);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.floatingActionStatus {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.floatingActionText {
-  font-size: 13.5px;
-  color: var(--cys-color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.floatingActionButtons {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.floatingActionDiscardBtn {
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-.floatingActionSaveBtn {
-  border-radius: 8px;
-  font-weight: 600;
-  padding-inline: 20px;
-}
-
 .drawerStudentButton {
   width: 100%;
   display: flex;
@@ -740,29 +645,6 @@
 }
 
 @media (max-width: 767px) {
-  .mobileActionsBar {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-    margin-bottom: 4px;
-  }
-
-  .mobileActionsBar > * {
-    width: 100%;
-  }
-
-  .mobileActionsBar button {
-    width: 100%;
-    min-height: 40px;
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-
-  .desktopToolbarActions {
-    display: none !important;
-  }
-
   .desktopStudentSelect {
     display: none !important;
   }
@@ -1036,35 +918,6 @@
 }
 
 @media (max-width: 575px) {
-  .studentToolbar {
-    top: 6px;
-    border-radius: 12px;
-  }
-
-  .studentToolbar :global(.ant-card-body) {
-    padding: 8px 10px;
-  }
-
-  .toolbarRow {
-    gap: 8px;
-  }
-
-  .studentNavGroup {
-    flex: 1 1 100%;
-    max-width: 100%;
-    gap: 6px;
-  }
-
-  .navArrowButton {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   .studentSelect {
     min-width: 0;
     flex: 1 1 auto;
@@ -1083,33 +936,5 @@
   .legendGrid {
     grid-template-columns: 1fr;
     gap: 6px;
-  }
-
-  .floatingActionBar {
-    bottom: 10px;
-    padding: 10px 12px;
-    gap: 10px;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .floatingActionStatus {
-    width: 100%;
-  }
-
-  .floatingActionButtons {
-    width: 100%;
-    gap: 8px;
-  }
-
-  .floatingActionDiscardBtn {
-    flex: 1 1 0;
-    min-height: 42px;
-  }
-
-  .floatingActionSaveBtn {
-    flex: 2 1 0;
-    min-height: 42px;
-    padding-inline: 12px;
   }
 }

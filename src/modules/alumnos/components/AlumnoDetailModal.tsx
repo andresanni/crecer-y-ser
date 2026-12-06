@@ -1074,7 +1074,6 @@ const AlumnoDetailModalSession: React.FC<AlumnoDetailModalProps> = ({
             <Button
               type="primary"
               icon={<EditOutlined />}
-              className="btn-primary-gradient"
               onClick={() => handleEdit(activeTab === 'evaluaciones' ? 'inscripcion' : activeTab)}
             >
               Editar Ficha del Alumno

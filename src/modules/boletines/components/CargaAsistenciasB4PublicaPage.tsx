@@ -7,8 +7,6 @@ import {
   InputNumber,
   Result,
   Space,
-  Spin,
-  Table,
   Tag,
   Typography,
 } from 'antd';
@@ -16,8 +14,16 @@ import {
   CheckCircleOutlined,
   SaveOutlined,
   SendOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import ui from '../../../shared/styles/ui.module.css';
+import {
+  DataTableCard,
+  PendingChangesDock,
+  PublicPortalHeader,
+  StatePanel,
+} from '../../../shared/ui';
 import {
   asistenciasB4Service,
   AttendanceLinkDeniedError,
@@ -195,18 +201,20 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className={styles.pageContainer}>
-        <Card>
-          <Spin description="Validando enlace de asistencias..." />
-        </Card>
+      <div className={ui.publicPage}>
+        <StatePanel
+          variant="loading"
+          description="Validando enlace de asistencias..."
+          className={ui.operationalContent}
+        />
       </div>
     );
   }
 
   if (submitted) {
     return (
-      <div className={styles.pageContainer}>
-        <Card>
+      <div className={ui.publicPage}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
             status="success"
             title="Asistencias finales enviadas"
@@ -219,10 +227,10 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
 
   if (error || !snapshot) {
     return (
-      <div className={styles.pageContainer}>
-        <Card>
+      <div className={ui.publicPage}>
+        <Card className={`${ui.operationalContent} ${ui.emptyPanel}`}>
           <Result
-            status="warning"
+            status="403"
             title="Enlace no disponible"
             subTitle={error || 'El enlace solicitado no es válido.'}
           />
@@ -240,13 +248,13 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
       render: (_, row) => (
         <Space size={8}>
           {row.numeroOrden !== null && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            <Typography.Text type="secondary" className={ui.caption}>
               #{row.numeroOrden}
             </Typography.Text>
           )}
           <Typography.Text strong>{row.nombreCompleto}</Typography.Text>
           {isRowComplete(row.inscripcionId) && !modifiedIds[row.inscripcionId] && (
-            <CheckCircleOutlined style={{ color: 'var(--cys-color-success-text)' }} />
+            <CheckCircleOutlined style={{ color: 'var(--cys-color-success-text)' }} aria-hidden="true" />
           )}
           {modifiedIds[row.inscripcionId] && <Tag color="purple">Sin guardar</Tag>}
         </Space>
@@ -255,38 +263,6 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
     {
       title: 'Asistencias',
       key: 'asistencias',
-      width: 140,
-      render: (_, row) => (
-        <InputNumber
-          min={0}
-          max={180}
-          precision={0}
-          placeholder="0"
-          value={drafts[row.inscripcionId]?.asistencias ?? null}
-          onChange={(v) => handleFieldChange(row.inscripcionId, 'asistencias', v)}
-          style={{ width: '100%' }}
-        />
-      ),
-    },
-    {
-      title: 'Inasistencias',
-      key: 'inasistencias',
-      width: 140,
-      render: (_, row) => (
-        <InputNumber
-          min={0}
-          max={180}
-          precision={0}
-          placeholder="0"
-          value={drafts[row.inscripcionId]?.inasistencias ?? null}
-          onChange={(v) => handleFieldChange(row.inscripcionId, 'inasistencias', v)}
-          style={{ width: '100%' }}
-        />
-      ),
-    },
-    {
-      title: 'Llegadas tarde',
-      key: 'llegadasTarde',
       width: 150,
       render: (_, row) => (
         <InputNumber
@@ -294,57 +270,88 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
           max={180}
           precision={0}
           placeholder="0"
+          aria-label={`Asistencias de ${row.nombreCompleto}`}
+          value={drafts[row.inscripcionId]?.asistencias ?? null}
+          onChange={(v) => handleFieldChange(row.inscripcionId, 'asistencias', v)}
+          className={ui.fullWidth}
+        />
+      ),
+    },
+    {
+      title: 'Inasistencias',
+      key: 'inasistencias',
+      width: 150,
+      render: (_, row) => (
+        <InputNumber
+          min={0}
+          max={180}
+          precision={0}
+          placeholder="0"
+          aria-label={`Inasistencias de ${row.nombreCompleto}`}
+          value={drafts[row.inscripcionId]?.inasistencias ?? null}
+          onChange={(v) => handleFieldChange(row.inscripcionId, 'inasistencias', v)}
+          className={ui.fullWidth}
+        />
+      ),
+    },
+    {
+      title: 'Llegadas tarde',
+      key: 'llegadasTarde',
+      width: 160,
+      render: (_, row) => (
+        <InputNumber
+          min={0}
+          max={180}
+          precision={0}
+          placeholder="0"
+          aria-label={`Llegadas tarde de ${row.nombreCompleto}`}
           value={drafts[row.inscripcionId]?.llegadasTarde ?? null}
           onChange={(v) => handleFieldChange(row.inscripcionId, 'llegadasTarde', v)}
-          style={{ width: '100%' }}
+          className={ui.fullWidth}
         />
       ),
     },
   ];
 
   return (
-    <div className={styles.pageContainer}>
-      <Card className={styles.publicHeaderCard}>
-        <div className={styles.headerRow}>
-          <div className={styles.brandGroup}>
-            <img src="/escudo-circular.png" alt="Escudo Crecer y Ser" className={styles.schoolLogo} />
-            <div>
-              <Typography.Title level={4} className={styles.headerTitle}>
-                Asistencias Finales · {snapshot.curso.nombre}
-              </Typography.Title>
-              <div className={styles.headerSubtitle}>
-                {snapshot.periodo.nombre} · Docente: {snapshot.docenteNombre || 'Docente de grado'}
-              </div>
-            </div>
-          </div>
-          <Tag color="blue" style={{ fontWeight: 700, fontSize: 13, padding: '4px 10px' }}>
-            {loadedCount} / {snapshot.totalAlumnos} completos
-          </Tag>
-        </div>
-      </Card>
+    <div className={`${ui.publicPage} ${styles.pageWithDock}`}>
+      <PublicPortalHeader
+        className={ui.operationalContent}
+        teacherName={snapshot.docenteNombre || 'Docente de grado'}
+        subtitle={`Asistencias finales · ${snapshot.periodo.nombre}`}
+        scopeItems={[
+          {
+            key: 'course',
+            icon: <UserOutlined />,
+            label: 'Grado y turno',
+            value: `${snapshot.curso.nombre} · ${snapshot.curso.turno}`,
+          },
+          {
+            key: 'progress',
+            icon: <CheckCircleOutlined />,
+            label: 'Progreso',
+            value: `${loadedCount} de ${snapshot.totalAlumnos} completos`,
+          },
+        ]}
+      />
 
-      <div className={styles.summaryBar}>
-        <Alert
-          type="info"
-          showIcon
-          title="Completá Asistencias, Inasistencias y Llegadas tarde para cada alumno (0 es un valor válido). Podés guardar avances parciales y enviar cuando estén todos completos."
-          style={{ width: '100%' }}
+      <Alert
+        className={ui.operationalContent}
+        type="info"
+        showIcon
+        title="Completá Asistencias, Inasistencias y Llegadas tarde para cada alumno (0 es un valor válido). Podés guardar avances parciales y enviar cuando estén todos completos."
+      />
+
+      <div className={`${ui.operationalContent} ${styles.desktopTable}`}>
+        <DataTableCard<AlumnoAsistenciaB4Row>
+          rowKey="inscripcionId"
+          pagination={false}
+          dataSource={snapshot.alumnos}
+          columns={columns}
         />
       </div>
 
-      <div className={styles.desktopTable}>
-        <Card styles={{ body: { padding: 0 } }}>
-          <Table
-            rowKey="inscripcionId"
-            size="middle"
-            pagination={false}
-            dataSource={snapshot.alumnos}
-            columns={columns}
-          />
-        </Card>
-      </div>
-
-      <div className={styles.mobileCards}>
+      <div className={`${ui.operationalContent} ${styles.mobileCards}`}>
         {snapshot.alumnos.map((row) => (
           <Card key={row.inscripcionId} size="small" className={styles.studentCard}>
             <Space size={8} wrap>
@@ -362,9 +369,10 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
                   max={180}
                   precision={0}
                   placeholder="0"
+                  aria-label={`Asistencias de ${row.nombreCompleto}`}
                   value={drafts[row.inscripcionId]?.asistencias ?? null}
                   onChange={(v) => handleFieldChange(row.inscripcionId, 'asistencias', v)}
-                  style={{ width: '100%' }}
+                  className={ui.fullWidth}
                 />
               </div>
               <div>
@@ -374,9 +382,10 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
                   max={180}
                   precision={0}
                   placeholder="0"
+                  aria-label={`Inasistencias de ${row.nombreCompleto}`}
                   value={drafts[row.inscripcionId]?.inasistencias ?? null}
                   onChange={(v) => handleFieldChange(row.inscripcionId, 'inasistencias', v)}
-                  style={{ width: '100%' }}
+                  className={ui.fullWidth}
                 />
               </div>
               <div>
@@ -386,9 +395,10 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
                   max={180}
                   precision={0}
                   placeholder="0"
+                  aria-label={`Llegadas tarde de ${row.nombreCompleto}`}
                   value={drafts[row.inscripcionId]?.llegadasTarde ?? null}
                   onChange={(v) => handleFieldChange(row.inscripcionId, 'llegadasTarde', v)}
-                  style={{ width: '100%' }}
+                  className={ui.fullWidth}
                 />
               </div>
             </div>
@@ -396,35 +406,39 @@ export const CargaAsistenciasB4PublicaPage: React.FC = () => {
         ))}
       </div>
 
-      <div className={styles.floatingDock} data-cys-floating-dock="true">
-        <Typography.Text strong>
-          {hasChanges
+      <PendingChangesDock
+        position="fixed"
+        icon={allComplete && !hasChanges ? <CheckCircleOutlined /> : undefined}
+        statusText={
+          hasChanges
             ? `${dirtyIds.length} alumno(s) con cambios sin guardar`
             : allComplete
               ? 'Todos los alumnos están completos y listos para enviar'
-              : `Completados: ${loadedCount} de ${snapshot.totalAlumnos}`}
-        </Typography.Text>
-        <Space wrap>
-          <Button
-            icon={<SaveOutlined />}
-            type={hasChanges ? 'primary' : 'default'}
-            disabled={!hasChanges}
-            loading={saving}
-            onClick={() => void handleSave()}
-          >
-            Guardar borrador
-          </Button>
-          <Button
-            type="primary"
-            icon={<SendOutlined />}
-            disabled={!allComplete || hasChanges || saving}
-            loading={submitting}
-            onClick={handleSubmit}
-          >
-            Enviar asistencias
-          </Button>
-        </Space>
-      </div>
+              : `Completados: ${loadedCount} de ${snapshot.totalAlumnos}`
+        }
+        actions={
+          <>
+            <Button
+              icon={<SaveOutlined />}
+              type={hasChanges ? 'primary' : 'default'}
+              disabled={!hasChanges}
+              loading={saving}
+              onClick={() => void handleSave()}
+            >
+              Guardar borrador
+            </Button>
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              disabled={!allComplete || hasChanges || saving}
+              loading={submitting}
+              onClick={handleSubmit}
+            >
+              Enviar asistencias
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 };

@@ -8,6 +8,7 @@
   padding: 14px 20px;
   border-radius: var(--cys-border-radius);
   border: 1px solid var(--cys-color-border-secondary);
+  border-inline-start: 3.5px solid var(--cys-banner-accent, var(--cys-color-primary));
   background: linear-gradient(135deg, var(--cys-color-primary-bg), var(--cys-color-fill-quaternary));
 }
 
