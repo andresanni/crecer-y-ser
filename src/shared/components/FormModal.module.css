@@ -1,13 +1,4 @@
-.modal {
-  top: max(12px, env(safe-area-inset-top));
-  padding-bottom: 12px;
-}
-
-.modal :global(.ant-modal-content) {
-  display: flex;
-  max-height: calc(100dvh - 24px);
-  flex-direction: column;
-  overflow: hidden;
+.modal :global(.ant-modal-container) {
   padding: 0;
   border: 1px solid var(--cys-color-border-secondary);
   border-radius: var(--cys-border-radius-lg);
@@ -24,7 +15,6 @@
 }
 
 .modal :global(.ant-modal-body) {
-  max-height: calc(100dvh - 160px);
   min-height: 0;
   flex: 1 1 auto;
   overflow-y: auto;
@@ -216,16 +206,11 @@
     margin: 0 auto;
   }
 
-  .modal :global(.ant-modal-content) {
-    max-height: calc(100dvh - 40px);
-  }
-
   .modal :global(.ant-modal-header) {
     padding: 14px 48px 12px 16px;
   }
 
   .modal :global(.ant-modal-body) {
-    max-height: calc(100dvh - 172px);
     padding: 12px 16px 14px;
   }
 

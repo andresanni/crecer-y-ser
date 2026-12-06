@@ -180,28 +180,26 @@ const CatalogoMateriasModalSession: React.FC<Props> = ({
             description="No se encontraron materias"
           />
         ) : (
-          <div style={{ maxHeight: 280, overflowY: 'auto', paddingRight: 4 }}>
-            <List
-              size="small"
-              bordered
-              dataSource={filteredMaterias}
-              renderItem={(materia, idx) => (
-                <List.Item key={materia.id}>
-                  <Space>
-                    <Typography.Text type="secondary" style={{ fontSize: 12, width: 24 }}>
-                      #{idx + 1}
-                    </Typography.Text>
-                    <Typography.Text strong>{materia.nombre}</Typography.Text>
-                    {esMateriaConducta(materia.nombre) && (
-                      <Tag color="cyan" style={{ fontSize: 10, padding: '0 4px', borderRadius: 4, fontWeight: 600 }}>
-                        Formativa
-                      </Tag>
-                    )}
-                  </Space>
-                </List.Item>
-              )}
-            />
-          </div>
+          <List
+            size="small"
+            bordered
+            dataSource={filteredMaterias}
+            renderItem={(materia, idx) => (
+              <List.Item key={materia.id}>
+                <Space>
+                  <Typography.Text type="secondary" style={{ fontSize: 12, width: 24 }}>
+                    #{idx + 1}
+                  </Typography.Text>
+                  <Typography.Text strong>{materia.nombre}</Typography.Text>
+                  {esMateriaConducta(materia.nombre) && (
+                    <Tag color="cyan" style={{ fontSize: 10, padding: '0 4px', borderRadius: 4, fontWeight: 600 }}>
+                      Formativa
+                    </Tag>
+                  )}
+                </Space>
+              </List.Item>
+            )}
+          />
         )}
       </div>
     </Modal>

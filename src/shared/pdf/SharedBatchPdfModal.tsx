@@ -274,6 +274,7 @@ export function SharedBatchPdfModal({
   return (
     <Modal
       open
+      centered
       title={title}
       width={850}
       onCancel={close}
@@ -300,7 +301,7 @@ export function SharedBatchPdfModal({
         </Space>
       }
     >
-      <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
+      <Space orientation="vertical" size={10} style={{ width: '100%' }}>
         {!!error && <Alert type="error" showIcon title={error} />}
         {!!extra && (
           <Alert
@@ -379,7 +380,6 @@ export function SharedBatchPdfModal({
           rowKey="id"
           dataSource={rows}
           pagination={false}
-          scroll={{ y: 320 }}
           columns={[
             { title: 'Alumno/a', dataIndex: 'nombre' },
             {

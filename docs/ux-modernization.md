@@ -28,7 +28,7 @@ El marco visual aprobado el 9 de octubre de 2026 utiliza el mismo azul muy claro
 - Inter para cuerpo, tablas, formularios y controles.
 - Los encabezados operativos usan un rango fluido de 18 a 21 px y un icono compacto; ambos se definen en `PageHeader`.
 - El espaciado entre encabezado y zona operativa se define en `SectionLayout`. Los títulos de la landing conservan sus estilos propios y no se aplican a las pantallas operativas.
-- Los modales extensos limitan su altura al viewport, mantienen acciones accesibles y usan scroll interno solo cuando el contenido no puede entrar físicamente.
+- Todos los modales operativos e informativos (`Modal` y `FormModal`) heredan de `ConfigProvider` (`src/App.tsx`, respaldado por `src/index.css`) centrado vertical (`centered: true`), altura máxima de viewport (`max-height: calc(100dvh - 32px)` sobre `styles.container` / `.ant-modal-container`), header y footer siempre fijos dentro del área de foco y un único scroll interno en `.ant-modal-body` (`overscroll-behavior: contain`), sin forzar scroll en la página anfitriona aunque se apilen alertas o paneles dinámicos. No agregar `top` ni alturas fijas anidadas que compitan con esta contención.
 
 ## Formularios modales
 

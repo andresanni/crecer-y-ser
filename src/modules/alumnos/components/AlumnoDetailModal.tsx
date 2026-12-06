@@ -1033,7 +1033,7 @@ const AlumnoDetailModalSession: React.FC<AlumnoDetailModalProps> = ({
       open={visible}
       onCancel={handleModalClose}
       width={940}
-      style={{ top: 8, maxWidth: '96vw', paddingBottom: 8 }}
+      style={{ maxWidth: '96vw' }}
       className="student-detail-modal"
       closable={true}
       footer={(
@@ -1082,7 +1082,7 @@ const AlumnoDetailModalSession: React.FC<AlumnoDetailModalProps> = ({
         </div>
       )}
       title={null}
-      destroyOnClose
+      destroyOnHidden
     >
       <div className="detail-header-banner">
         <Avatar

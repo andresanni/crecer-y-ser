@@ -511,13 +511,11 @@ export const AsistenciasPage = () => {
         open={modalImpresionOpen}
         onCancel={() => setModalImpresionOpen(false)}
         width="95vw"
-        style={{ top: 16, maxWidth: 1300 }}
+        style={{ maxWidth: 1300 }}
         styles={{
           body: {
             padding: 0,
             background: '#525659',
-            maxHeight: 'calc(88vh - 110px)',
-            overflow: 'auto',
           },
         }}
         title={

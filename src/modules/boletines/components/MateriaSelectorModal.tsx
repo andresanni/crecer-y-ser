@@ -159,40 +159,38 @@ const MateriaSelectorModalSession: React.FC<Props> = ({
             }
           />
         ) : (
-          <div style={{ maxHeight: 300, overflowY: 'auto' }}>
-            <List
-              size="small"
-              bordered
-              dataSource={availableMaterias}
-              renderItem={(materia) => {
-                const isChecked = selectedIds.includes(materia.id);
-                const esConducta = esMateriaConducta(materia.nombre);
-                return (
-                  <List.Item
-                    key={materia.id}
-                    onClick={() => toggleSelect(materia.id)}
-                    style={{
-                      cursor: 'pointer',
-                      background: isChecked ? 'rgba(37, 99, 235, 0.06)' : undefined,
-                    }}
-                  >
-                    <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                      <Space>
-                        <Checkbox checked={isChecked} />
-                        <Typography.Text strong={isChecked}>{materia.nombre}</Typography.Text>
-                        {esConducta && (
-                          <Tag color="cyan" style={{ fontSize: 10, padding: '0 4px', borderRadius: 4, fontWeight: 600 }}>
-                            Formativa
-                          </Tag>
-                        )}
-                      </Space>
-                      {isChecked && <Tag color="blue">Seleccionada</Tag>}
+          <List
+            size="small"
+            bordered
+            dataSource={availableMaterias}
+            renderItem={(materia) => {
+              const isChecked = selectedIds.includes(materia.id);
+              const esConducta = esMateriaConducta(materia.nombre);
+              return (
+                <List.Item
+                  key={materia.id}
+                  onClick={() => toggleSelect(materia.id)}
+                  style={{
+                    cursor: 'pointer',
+                    background: isChecked ? 'rgba(37, 99, 235, 0.06)' : undefined,
+                  }}
+                >
+                  <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                    <Space>
+                      <Checkbox checked={isChecked} />
+                      <Typography.Text strong={isChecked}>{materia.nombre}</Typography.Text>
+                      {esConducta && (
+                        <Tag color="cyan" style={{ fontSize: 10, padding: '0 4px', borderRadius: 4, fontWeight: 600 }}>
+                          Formativa
+                        </Tag>
+                      )}
                     </Space>
-                  </List.Item>
-                );
-              }}
-            />
-          </div>
+                    {isChecked && <Tag color="blue">Seleccionada</Tag>}
+                  </Space>
+                </List.Item>
+              );
+            }}
+          />
         )}
       </div>
     </Modal>

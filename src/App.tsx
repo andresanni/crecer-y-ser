@@ -20,9 +20,33 @@ import './index.css';
 
 dayjs.locale('es');
 
+const MODAL_CONFIG = {
+  centered: true,
+  styles: {
+    container: {
+      display: 'flex',
+      flexDirection: 'column' as const,
+      maxHeight: 'calc(100dvh - 32px)',
+      overflow: 'hidden',
+    },
+    header: {
+      flex: '0 0 auto',
+    },
+    body: {
+      flex: '1 1 auto',
+      minHeight: 0,
+      overflowY: 'auto' as const,
+      overscrollBehavior: 'contain' as const,
+    },
+    footer: {
+      flex: '0 0 auto',
+    },
+  },
+};
+
 function App() {
   return (
-    <ConfigProvider locale={esES} theme={getAntdTheme()}>
+    <ConfigProvider locale={esES} theme={getAntdTheme()} modal={MODAL_CONFIG}>
       <AntdApp>
         <BrowserRouter>
           <Routes>
