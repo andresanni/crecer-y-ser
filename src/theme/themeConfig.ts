@@ -136,6 +136,19 @@ export const getAntdTheme = (): ThemeConfig => {
         itemActiveColor: BRAND_COLORS.vibrantBlue.active,
         cardBg: BRAND_COLORS.slate[50],
       },
+      Alert: {
+        defaultPadding: '8px 14px',
+        withDescriptionPadding: '10px 14px',
+        withDescriptionIconSize: 17,
+        fontSize: 13,
+        fontSizeLG: 13.5,
+        lineHeight: 1.4,
+        borderRadiusLG: 10,
+        marginXS: 6,
+        marginSM: 10,
+        colorInfoBg: BRAND_COLORS.vibrantBlue.subtle,
+        colorInfoBorder: BRAND_COLORS.sky[200],
+      },
     },
   };
 };
