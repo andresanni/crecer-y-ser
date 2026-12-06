@@ -67,8 +67,8 @@ export async function downloadDocumentBatch() { throw Error('No debe descargarse
     const page = await browser.newPage();
     page.on('pageerror', error => process.stderr.write(error.message + '\n'));
     await page.goto('http://127.0.0.1:' + vite.httpServer.address().port + '/batch-test.html');
-    await page.getByRole('button', { name: 'Descargar PDFs (1)', exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Descargar PDFs (1)', exact: true }).isEnabled(), true);
+    await page.getByRole('button', { name: 'Descargar ZIP (1)', exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Descargar ZIP (1)', exact: true }).isEnabled(), true);
     assert.equal(await page.getByText('PDF listo', { exact: true }).count(), 1);
     assert.equal(await page.getByText('Falta visar', { exact: true }).count(), 1);
     assert.equal(await page.getByText('Revisar datos', { exact: true }).count(), 1);
@@ -91,7 +91,7 @@ export async function downloadDocumentBatch() { throw Error('No debe descargarse
     await page.getByRole('button', { name: 'Abrir', exact: true }).click();
     await page.getByText('El servicio está terminando otro PDF. Esperá unos segundos y seleccioná Actualizar PDFs del curso.', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Actualizar PDFs del curso', exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Descargar PDFs (0)', exact: true }).isEnabled(), false);
+    assert.equal(await page.getByRole('button', { name: 'Descargar ZIP (0)', exact: true }).isEnabled(), false);
     await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await page.evaluate(() => { window.batchSettings.empty = true; window.batchSettings.busy = false; });
     await page.getByRole('button', { name: 'Abrir', exact: true }).click();

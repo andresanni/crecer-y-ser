@@ -16,6 +16,7 @@ import {
   Typography,
 } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { RefreshSyncButton } from '../../../shared/ui';
 import {
   buildInMemoryPdfZip,
   createScopedDirectoryWriter,
@@ -372,28 +373,20 @@ export function PaqueteCursoModal({
           <Button onClick={handleClose}>
             {exporting ? 'Interrumpir y cerrar' : 'Cerrar'}
           </Button>
-          <Button
-            disabled={verifying || exporting}
-            onClick={() => void runVerification()}
-          >
-            Reverificar curso
-          </Button>
           {directorySupported && (
             <Button
               type="primary"
-              icon={<FolderOpenOutlined />}
+              icon={<FolderOpenOutlined aria-hidden="true" />}
               loading={exportMode === 'folder'}
               disabled={!canExport}
               onClick={() => void executeExport('folder')}
             >
-              {exportMode === 'folder'
-                ? 'Guardando en carpeta…'
-                : 'Guardar en carpeta de la PC'}
+              {exportMode === 'folder' ? 'Guardando…' : 'Guardar'}
             </Button>
           )}
           <Button
             type={directorySupported ? 'default' : 'primary'}
-            icon={<FileZipOutlined />}
+            icon={<FileZipOutlined aria-hidden="true" />}
             loading={exportMode === 'zip'}
             disabled={!canExport}
             onClick={() => void executeExport('zip')}
@@ -408,7 +401,7 @@ export function PaqueteCursoModal({
         {!!exportError && <Alert type="error" showIcon title={exportError} />}
         {!!exportSuccess && <Alert type="success" showIcon title={exportSuccess} />}
 
-        {verificacion && (
+        {verificacion ? (
           <div className={styles.summaryStrip}>
             <div className={styles.summaryMeta}>
               <Text strong>
@@ -418,17 +411,35 @@ export function PaqueteCursoModal({
                 Árbol: <span className={styles.folderCode}>{verificacion.rootFolderName}/Apellido, Nombre/*.pdf</span>
               </Text>
             </div>
-            {verificacion.habilitadoParaExportar ? (
-              <Tag color="success" icon={<CheckCircleOutlined />}>
-                Hito completo verificado
-              </Tag>
-            ) : (
-              <Tag color="warning" icon={<ExclamationCircleOutlined />}>
-                Descarga bloqueada por faltantes
-              </Tag>
-            )}
+            <Space size={8}>
+              {verificacion.habilitadoParaExportar ? (
+                <Tag color="success" icon={<CheckCircleOutlined />}>
+                  Paquete completo verificado
+                </Tag>
+              ) : (
+                <Tag color="warning" icon={<ExclamationCircleOutlined />}>
+                  Descarga bloqueada por faltantes
+                </Tag>
+              )}
+              <RefreshSyncButton
+                loading={verifying}
+                disabled={verifying || exporting}
+                tooltip="Reverificar curso"
+                onClick={() => void runVerification()}
+              />
+            </Space>
           </div>
-        )}
+        ) : !verifying ? (
+          <div className={styles.summaryStrip}>
+            <Text type="secondary">No se pudo verificar el curso.</Text>
+            <RefreshSyncButton
+              loading={verifying}
+              disabled={verifying || exporting}
+              tooltip="Reverificar curso"
+              onClick={() => void runVerification()}
+            />
+          </div>
+        ) : null}
 
         {verificacion && verificacion.erroresCurso.length > 0 && (
           <Alert

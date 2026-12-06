@@ -219,7 +219,7 @@ export function buildControlEnvioText(params: {
     'COLEGIO CRECER Y SER — CONTROL DE ENVÍO',
     '========================================',
     `Curso: ${verificacion.cursoNombre}`,
-    `Hito: ${verificacion.hito.titulo} (${verificacion.hito.alcanceLabel})`,
+    `Período: ${verificacion.hito.titulo} (${verificacion.hito.alcanceLabel})`,
     `Ciclo lectivo: ${verificacion.cicloAno}`,
     `Exportado: ${fechaTexto}`,
     `Destino: ${destinoLabel}`,

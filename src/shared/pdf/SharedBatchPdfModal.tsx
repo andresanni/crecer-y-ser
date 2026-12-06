@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { FileZipOutlined, FolderOpenOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -11,6 +12,7 @@ import {
   Typography,
 } from 'antd';
 import { ClientResponseError } from 'pocketbase';
+import { RefreshSyncButton } from '../ui';
 import {
   isDirectoryExportSupported,
   isDirectoryPickerAbortError,
@@ -345,31 +347,27 @@ export function SharedBatchPdfModal({
       footer={
         <Space wrap>
           <Button onClick={close}>{busy ? 'Interrumpir y cerrar' : 'Cerrar'}</Button>
-          <Button
-            loading={operation === 'pdfs'}
-            disabled={busy}
-            onClick={() => void prepare()}
-          >
-            {operation === 'pdfs' ? 'Procesando PDFs…' : 'Actualizar PDFs del curso'}
-          </Button>
           {directorySupported && (
             <Button
+              type="primary"
+              icon={<FolderOpenOutlined aria-hidden="true" />}
               loading={operation === 'folder'}
               disabled={busy || !preparedPdfs.length}
               onClick={() => void saveToDirectory()}
             >
-              {operation === 'folder' ? 'Guardando en carpeta…' : 'Guardar en carpeta'}
+              {operation === 'folder' ? 'Guardando…' : 'Guardar'}
             </Button>
           )}
           <Button
-            type="primary"
+            type={directorySupported ? 'default' : 'primary'}
+            icon={<FileZipOutlined aria-hidden="true" />}
             loading={operation === 'zip'}
             disabled={busy || !preparedPdfs.length}
             onClick={() => void download()}
           >
             {operation === 'zip'
-              ? 'Descargando PDFs…'
-              : `Descargar PDFs (${preparedPdfs.length})`}
+              ? 'Generando ZIP…'
+              : `Descargar ZIP (${preparedPdfs.length})`}
           </Button>
         </Space>
       }
@@ -424,20 +422,30 @@ export function SharedBatchPdfModal({
             title={`No se pudieron obtener ${failed} PDF(s). Podés volver a intentarlo con Actualizar PDFs del curso.`}
           />
         )}
-        {rows.length > 0 && (
-          <Progress
-            percent={rows.length ? Math.round((processed / rows.length) * 100) : 0}
-            status={
-              operation === 'pdfs'
-                ? 'active'
-                : failed || error
-                  ? 'exception'
-                  : pendingApproval || needsReview || pendingStage
-                    ? 'normal'
-                    : undefined
-            }
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {rows.length > 0 && (
+              <Progress
+                percent={rows.length ? Math.round((processed / rows.length) * 100) : 0}
+                status={
+                  operation === 'pdfs'
+                    ? 'active'
+                    : failed || error
+                      ? 'exception'
+                      : pendingApproval || needsReview || pendingStage
+                        ? 'normal'
+                        : undefined
+                }
+              />
+            )}
+          </div>
+          <RefreshSyncButton
+            loading={operation === 'pdfs'}
+            disabled={busy}
+            tooltip="Actualizar PDFs del curso"
+            onClick={() => void prepare()}
           />
-        )}
+        </div>
         {operation !== 'pdfs' && preparedPdfs.length > 0 && (
           <Typography.Text>{preparedPdfs.length} PDFs listos para descargar.</Typography.Text>
         )}

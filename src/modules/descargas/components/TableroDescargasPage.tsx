@@ -95,7 +95,7 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
         setLoadError(
           error instanceof Error
             ? error.message
-            : 'No se pudo consultar el estado de los cursos para este hito.',
+            : 'No se pudo consultar el estado de los cursos para este período.',
         );
       } finally {
         inFlightRef.current = false;
@@ -158,7 +158,7 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
       ),
     },
     {
-      title: 'REQUISITOS DEL HITO',
+      title: 'REQUISITOS',
       key: 'requisitos',
       width: '32%',
       render: (_, row) => (
@@ -172,7 +172,7 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
       ),
     },
     {
-      title: 'HITO DE DESCARGA',
+      title: 'ESTADO',
       key: 'estado',
       width: '24%',
       render: (_, row) =>
@@ -226,7 +226,7 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
       actions={
         <Space size="middle" wrap>
           <Button icon={<ArrowLeftOutlined />} onClick={onBackToSelection}>
-            Cambiar corte
+            Cambiar período
           </Button>
           <RefreshSyncButton
             pending={syncPending}
