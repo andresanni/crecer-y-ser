@@ -11,8 +11,18 @@ import {
   Typography,
 } from 'antd';
 import { ClientResponseError } from 'pocketbase';
+import {
+  isDirectoryExportSupported,
+  isDirectoryPickerAbortError,
+  pickExportBaseDirectory,
+  writePdfArchiveToDirectory,
+} from './pdfDirectoryWriter';
 import { describePdfError, PdfGenerationError } from './pdfError';
-import { buildInMemoryPdfZip, triggerBlobDownload } from './pdfZipBuilder';
+import {
+  buildInMemoryPdfZip,
+  stripZipExtension,
+  triggerBlobDownload,
+} from './pdfZipBuilder';
 
 export type BatchRowStatus =
   | 'Por comprobar'
@@ -106,13 +116,15 @@ export function SharedBatchPdfModal({
 }: SharedBatchPdfModalProps) {
   const [rows, setRows] = useState<BatchRow[]>([]);
   const [preparedPdfs, setPreparedPdfs] = useState<PreparedStudentPdf[]>([]);
-  const [operation, setOperation] = useState<'pdfs' | 'zip' | null>('pdfs');
+  const [operation, setOperation] = useState<'pdfs' | 'zip' | 'folder' | null>('pdfs');
   const busy = operation !== null;
   const [reviewLoading, setReviewLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportSuccess, setExportSuccess] = useState('');
   const [extra, setExtra] = useState(0);
   const [pendingStageTotal, setPendingStageTotal] = useState(0);
   const controller = useRef<AbortController | null>(null);
+  const directorySupported = isDirectoryExportSupported();
 
   const prepare = useCallback(async () => {
     if (controller.current && !controller.current.signal.aborted) return;
@@ -121,6 +133,7 @@ export function SharedBatchPdfModal({
     setOperation('pdfs');
     setReviewLoading(true);
     setError('');
+    setExportSuccess('');
     setRows([]);
     setPreparedPdfs([]);
     setExtra(0);
@@ -224,6 +237,7 @@ export function SharedBatchPdfModal({
     controller.current = current;
     setOperation('zip');
     setError('');
+    setExportSuccess('');
     try {
       if (revalidateStudentPdf) {
         for (const prepared of preparedPdfs) {
@@ -232,17 +246,67 @@ export function SharedBatchPdfModal({
         }
       }
       current.signal.throwIfAborted();
+      const zipFilename =
+        preparedPdfs[preparedPdfs.length - 1]?.zipFilename || 'DOCUMENTOS.zip';
       const blob = buildInMemoryPdfZip(
         preparedPdfs.map((item) => ({
           baseFilename: item.baseFilename,
           bytes: item.bytes,
         })),
+        { rootFolder: stripZipExtension(zipFilename) },
       );
-      const zipFilename =
-        preparedPdfs[preparedPdfs.length - 1]?.zipFilename || 'DOCUMENTOS.zip';
       triggerBlobDownload(blob, zipFilename);
     } catch (cause) {
       if (!current.signal.aborted) {
+        setError(describePdfError(cause, fallbackReadErrorMessage, fallbackPrepareErrorMessage));
+      }
+    } finally {
+      if (!current.signal.aborted) {
+        setOperation(null);
+        controller.current = null;
+      }
+    }
+  };
+
+  const saveToDirectory = async () => {
+    if (controller.current || !preparedPdfs.length) return;
+    let baseHandle;
+    try {
+      baseHandle = await pickExportBaseDirectory('cys-course-batch');
+    } catch (cause) {
+      if (isDirectoryPickerAbortError(cause)) return;
+      setError(describePdfError(cause, fallbackReadErrorMessage, fallbackPrepareErrorMessage));
+      return;
+    }
+
+    const current = new AbortController();
+    controller.current = current;
+    setOperation('folder');
+    setError('');
+    setExportSuccess('');
+    try {
+      if (revalidateStudentPdf) {
+        for (const prepared of preparedPdfs) {
+          current.signal.throwIfAborted();
+          await revalidateStudentPdf(prepared, current.signal);
+        }
+      }
+      current.signal.throwIfAborted();
+      const zipFilename =
+        preparedPdfs[preparedPdfs.length - 1]?.zipFilename || 'DOCUMENTOS.zip';
+      const { writtenCount, rootFolderName } = await writePdfArchiveToDirectory(
+        baseHandle,
+        preparedPdfs.map((item) => ({
+          baseFilename: item.baseFilename,
+          bytes: item.bytes,
+        })),
+        { rootFolder: stripZipExtension(zipFilename) },
+      );
+      setExportSuccess(
+        `Se guardaron ${writtenCount} PDF(s) en la carpeta «${rootFolderName}».`,
+      );
+    } catch (cause) {
+      if (!current.signal.aborted && !isDirectoryPickerAbortError(cause)) {
         setError(describePdfError(cause, fallbackReadErrorMessage, fallbackPrepareErrorMessage));
       }
     } finally {
@@ -288,6 +352,15 @@ export function SharedBatchPdfModal({
           >
             {operation === 'pdfs' ? 'Procesando PDFs…' : 'Actualizar PDFs del curso'}
           </Button>
+          {directorySupported && (
+            <Button
+              loading={operation === 'folder'}
+              disabled={busy || !preparedPdfs.length}
+              onClick={() => void saveToDirectory()}
+            >
+              {operation === 'folder' ? 'Guardando en carpeta…' : 'Guardar en carpeta'}
+            </Button>
+          )}
           <Button
             type="primary"
             loading={operation === 'zip'}
@@ -303,6 +376,7 @@ export function SharedBatchPdfModal({
     >
       <Space orientation="vertical" size={10} style={{ width: '100%' }}>
         {!!error && <Alert type="error" showIcon title={error} />}
+        {!!exportSuccess && <Alert type="success" showIcon title={exportSuccess} />}
         {!!extra && (
           <Alert
             type="warning"

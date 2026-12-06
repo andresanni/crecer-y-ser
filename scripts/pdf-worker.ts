@@ -32,3 +32,11 @@ const server = createServer((request, response) => {
 server.requestTimeout = 60000;
 server.headersTimeout = 15000;
 server.listen(port, '127.0.0.1');
+
+const shutdown = () => {
+  void handler.dispose().finally(() => {
+    server.close(() => process.exit(0));
+  });
+};
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);

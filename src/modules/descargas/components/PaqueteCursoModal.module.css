@@ -1,0 +1,41 @@
+.summaryStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--cys-color-surface-subtle, #f8fafc);
+  border: 1px solid var(--cys-color-border-subtle, #e2e8f0);
+}
+
+.summaryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.folderCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--cys-color-primary-text, #1e3a8a);
+}
+
+.blockerList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blockerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.excludedHint {
+  font-size: 12px;
+}

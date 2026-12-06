@@ -12,6 +12,7 @@ import { CargaDocentePublicaPage } from './modules/boletines/components/CargaDoc
 import { CargaAsistenciasB4PublicaPage } from './modules/boletines/components/CargaAsistenciasB4PublicaPage';
 import { AsistenciasPage } from './modules/asistencias';
 import { InformesPage, CargaInformePublicaPage } from './modules/informes';
+import { DescargasPage } from './modules/descargas';
 import { Login } from './modules/auth/components/Login';
 import { ProtectedRoute } from './shared/components/ProtectedRoute';
 import { LandingPage } from './modules/landing/LandingPage';
@@ -67,6 +68,7 @@ function App() {
                 <Route path="boletines/constructor" element={<BoletinConfigPage />} />
                 <Route path="asistencias" element={<AsistenciasPage />} />
                 <Route path="informes" element={<InformesPage />} />
+                <Route path="descargas" element={<DescargasPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate replace to="/" />} />

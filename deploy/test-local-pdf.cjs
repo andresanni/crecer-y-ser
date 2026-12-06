@@ -295,6 +295,9 @@ test('Generación local stateless: autenticación, vigencia, generación en cali
         .getPages()
         .every((p) => Math.abs(p.getWidth() - 595) <= 2 && Math.abs(p.getHeight() - 842) <= 2)
     );
+    const [concurrentA, concurrentB] = await Promise.all([call(), call()]);
+    assert.equal(concurrentA.status, 200, await concurrentA.clone().text());
+    assert.equal(concurrentB.status, 200, await concurrentB.clone().text());
   } finally {
     await vite.close();
     await new Promise((resolve) => backend.close(resolve));

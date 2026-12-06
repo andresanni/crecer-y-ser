@@ -1,6 +1,6 @@
 # Registro de Arquetipos UX y Gobernanza de Paridad
 
-Actualizado: 5 de diciembre de 2026.
+Actualizado: 6 de diciembre de 2026.
 
 ## 1. Propósito
 
@@ -65,9 +65,9 @@ Toda tarea que modifique archivos listados en la Sección 4 debe cumplir estas t
 
 | ID | Arquetipo | Nivel | Fuente canónica | Módulos consumidores |
 | :--- | :--- | :--- | :--- | :--- |
-| `UX-01` | Selección de período / instancia operativa | Nivel 2 | `src/shared/components/NavigationCard.tsx` | Boletines (`SeleccionBimestrePage.tsx`), Informes (`SeleccionTipoInformePage.tsx`), Asistencias (`AsistenciasPage.tsx`) |
+| `UX-01` | Selección de período / instancia operativa | Nivel 2 | `src/shared/components/NavigationCard.tsx` | Boletines (`SeleccionBimestrePage.tsx`), Informes (`SeleccionTipoInformePage.tsx`), Asistencias (`AsistenciasPage.tsx`), Descargas masivas (`SeleccionHitoDescargaPage.tsx`) |
 | `UX-02` | Formularios en modal y flujos secuenciales | Nivel 2 | `src/shared/components/FormModal.tsx` | Alumnos, Inscripciones, Boletines, Informes, Asistencias |
-| `UX-03` | Generación y descarga PDF individual y por lote | Nivel 3 | `src/shared/pdf/` (`SharedDownloadPdfButton.tsx`, `SharedBatchPdfModal.tsx`) | Boletines (`DownloadBulletinButton.tsx`, `BatchDocumentModal.tsx` — usa el slot genérico opcional `pendienteEtapa` para la 2.ª etapa de asistencias B4), Informes (`DownloadInformeButton.tsx`, `BatchInformeModal.tsx`) |
+| `UX-03` | Generación y descarga PDF individual, por módulo y paquetes completos de curso | Nivel 3 | `src/shared/pdf/` (`SharedDownloadPdfButton.tsx`, `SharedBatchPdfModal.tsx`, `pdfZipBuilder.ts`, `pdfDirectoryWriter.ts`) | Boletines (`DownloadBulletinButton.tsx`, `BatchDocumentModal.tsx` — usa el slot genérico opcional `pendienteEtapa` para la 2.ª etapa de asistencias B4), Informes (`DownloadInformeButton.tsx`, `BatchInformeModal.tsx`), Descargas masivas (`PaqueteCursoModal.tsx`) |
 
 ---
 

@@ -1,8 +1,9 @@
 import type { Plugin } from 'vite';
-import { chromium } from 'playwright-core';
+import { chromium, type Browser } from 'playwright-core';
 import { PDFDocument } from 'pdf-lib';
 import type { AddressInfo } from 'node:net';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { clearTimeout as cancelTimer, setTimeout as scheduleTimer } from 'node:timers';
 import type { DocumentSnapshot } from '../src/modules/boletines/documentos/documentSnapshot.model.ts';
 import type { InformeDocumentSnapshot } from '../src/modules/informes/documentos/informeSnapshot.model.ts';
 
@@ -63,41 +64,124 @@ const reportFilename = (datos: InformeDocumentSnapshot['datos']) => {
 const boletinFilename = (datos: DocumentSnapshot['datos']) =>
   safe(`${datos.alumno.apellidos}, ${datos.alumno.nombres} - BOLETIN ${datos.bimestreCorte} BIMESTRE`);
 
-async function renderDocumentWithChromium(
-  renderOrigin: string,
-  htmlPath: string,
-  inputPath: string,
-  snapshot: unknown,
-  documentTitle: string,
-  useChromiumSandbox?: boolean,
-): Promise<Buffer> {
-  const browser = await chromium.launch({
-    ...(useChromiumSandbox && process.platform === 'linux' ? { chromiumSandbox: true } : { channel: 'msedge' }),
-    headless: true,
-    timeout: 20000,
-  });
-  try {
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== renderOrigin) return route.abort();
-      if (url.pathname === inputPath) return route.fulfill({ json: snapshot });
-      return route.continue();
-    });
-    await page.emulateMedia({ media: 'print' });
-    await page.goto(`${renderOrigin}${htmlPath}`, { timeout: 30000 });
-    await page.locator('body[data-render-state]').waitFor({ state: 'attached', timeout: 30000 });
-    const failure = await page.locator('body').getAttribute('data-render-error');
-    if (failure) throw new PdfError(failure, 422);
-    await page.evaluate((title) => {
-      const doc = (globalThis as { document?: { title: string } }).document;
-      if (doc) doc.title = title;
-    }, documentTitle);
-    return await page.pdf({ preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false });
-  } finally {
-    await browser.close();
-  }
+const BROWSER_IDLE_TIMEOUT_MS = 90000;
+const MAX_QUEUED_PDF_REQUESTS = 12;
+const QUEUE_WAIT_TIMEOUT_MS = 45000;
+
+interface ReusableBrowserPool {
+  render: (
+    renderOrigin: string,
+    htmlPath: string,
+    inputPath: string,
+    snapshot: unknown,
+    documentTitle: string,
+  ) => Promise<Buffer>;
+  scheduleIdleClose: () => void;
+  dispose: () => Promise<void>;
+}
+
+function createReusableBrowserPool(useChromiumSandbox?: boolean): ReusableBrowserPool {
+  let browser: Browser | null = null;
+  let launching: Promise<Browser> | null = null;
+  let idleTimer: ReturnType<typeof scheduleTimer> | null = null;
+
+  const clearIdleTimer = () => {
+    if (idleTimer) {
+      cancelTimer(idleTimer);
+      idleTimer = null;
+    }
+  };
+
+  const closeCurrentBrowser = async () => {
+    clearIdleTimer();
+    const target = browser;
+    browser = null;
+    if (target) {
+      await target.close().catch(() => undefined);
+    }
+  };
+
+  const ensureBrowser = async (): Promise<Browser> => {
+    clearIdleTimer();
+    if (browser && browser.isConnected()) {
+      return browser;
+    }
+    if (launching) {
+      return launching;
+    }
+    launching = chromium
+      .launch({
+        ...(useChromiumSandbox && process.platform === 'linux'
+          ? { chromiumSandbox: true }
+          : { channel: 'msedge' }),
+        headless: true,
+        timeout: 20000,
+      })
+      .then((instance) => {
+        browser = instance;
+        instance.once('disconnected', () => {
+          if (browser === instance) {
+            browser = null;
+          }
+        });
+        return instance;
+      })
+      .finally(() => {
+        launching = null;
+      });
+    return launching;
+  };
+
+  return {
+    render: async (renderOrigin, htmlPath, inputPath, snapshot, documentTitle) => {
+      const instance = await ensureBrowser();
+      let context;
+      try {
+        context = await instance.newContext();
+        const page = await context.newPage();
+        await page.route('**/*', async (route) => {
+          const url = new URL(route.request().url());
+          if (url.origin !== renderOrigin) return route.abort();
+          if (url.pathname === inputPath) return route.fulfill({ json: snapshot });
+          return route.continue();
+        });
+        await page.emulateMedia({ media: 'print' });
+        await page.goto(`${renderOrigin}${htmlPath}`, { timeout: 30000 });
+        await page.locator('body[data-render-state]').waitFor({ state: 'attached', timeout: 30000 });
+        const failure = await page.locator('body').getAttribute('data-render-error');
+        if (failure) throw new PdfError(failure, 422);
+        await page.evaluate((title) => {
+          const doc = (globalThis as { document?: { title: string } }).document;
+          if (doc) doc.title = title;
+        }, documentTitle);
+        return await page.pdf({
+          preferCSSPageSize: true,
+          printBackground: true,
+          displayHeaderFooter: false,
+        });
+      } catch (error) {
+        if (!instance.isConnected()) {
+          browser = null;
+        }
+        throw error;
+      } finally {
+        if (context) {
+          await context.close().catch(() => undefined);
+        }
+      }
+    },
+    scheduleIdleClose: () => {
+      clearIdleTimer();
+      idleTimer = scheduleTimer(() => {
+        idleTimer = null;
+        void closeCurrentBrowser();
+      }, BROWSER_IDLE_TIMEOUT_MS);
+      if (typeof idleTimer.unref === 'function') {
+        idleTimer.unref();
+      }
+    },
+    dispose: closeCurrentBrowser,
+  };
 }
 
 async function validatePdfPages(pdf: Buffer, expectedPages: number, errorMessage: string): Promise<void> {
@@ -119,8 +203,71 @@ export function createPdfMiddleware(
     typeof workerKeyOrRuntime === 'string'
       ? (maybeRuntime ?? { port: () => undefined })
       : (workerKeyOrRuntime ?? { port: () => undefined });
+  const browserPool = createReusableBrowserPool(runtime.chromium);
   let busy = false;
-  return async (request: IncomingMessage, response: ServerResponse, next: () => void) => {
+  const waitQueue: Array<() => void> = [];
+
+  const acquireRenderSlot = (request: IncomingMessage): Promise<void> => {
+    if (!busy) {
+      busy = true;
+      return Promise.resolve();
+    }
+    if (waitQueue.length >= MAX_QUEUED_PDF_REQUESTS) {
+      return Promise.reject(
+        new PdfError('Hay varios PDFs en preparación. Volvé a intentarlo en unos segundos.', 429),
+      );
+    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        cancelTimer(timer);
+        request.off('close', onAbort);
+      };
+      const grant = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve();
+      };
+      const removeFromQueue = () => {
+        const index = waitQueue.indexOf(grant);
+        if (index !== -1) waitQueue.splice(index, 1);
+      };
+      const onAbort = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        removeFromQueue();
+        reject(new PdfError('La solicitud de PDF fue cancelada.', 499));
+      };
+      const timer = scheduleTimer(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        removeFromQueue();
+        reject(
+          new PdfError('Hay otro PDF en preparación. Volvé a intentarlo en unos segundos.', 429),
+        );
+      }, QUEUE_WAIT_TIMEOUT_MS);
+      if (typeof timer.unref === 'function') {
+        timer.unref();
+      }
+      request.once('close', onAbort);
+      waitQueue.push(grant);
+    });
+  };
+
+  const releaseRenderSlot = () => {
+    const nextGrant = waitQueue.shift();
+    if (nextGrant) {
+      nextGrant();
+      return;
+    }
+    busy = false;
+    browserPool.scheduleIdleClose();
+  };
+
+  const middleware = async (request: IncomingMessage, response: ServerResponse, next: () => void) => {
     const reqUrl = request.url || '';
     const isReportRoute =
       REPORT_ROUTES.includes(reqUrl) || (runtime.informeRoutePath ? reqUrl === runtime.informeRoutePath : false);
@@ -179,8 +326,7 @@ export function createPdfMiddleware(
         if (!input || !validId(input.instanciaId) || !validId(input.inscripcionId) || !validHuella(input.huella)) {
           throw new PdfError('Solicitud de informe inválida.', 400);
         }
-        if (busy) throw new PdfError('Hay otro PDF en preparación. Volvé a intentarlo en unos segundos.', 429);
-        busy = true;
+        await acquireRenderSlot(request);
         acquired = true;
         const readSnapshot = async (): Promise<InformeDocumentSnapshot> => {
           const result = await fetch(
@@ -201,13 +347,12 @@ export function createPdfMiddleware(
           throw new PdfError('El informe cambió. Actualizá los datos y volvé a descargar el PDF.', 409);
         }
         const baseName = reportFilename(snapshot.datos);
-        const pdf = await renderDocumentWithChromium(
+        const pdf = await browserPool.render(
           renderOrigin,
           '/informe-render.html',
           '/__cys/render-informe-input',
           snapshot,
           baseName,
-          runtime.chromium,
         );
         const itemPages = new Set(snapshot.datos.items.map((it) => it.pagina || 1)).size;
         const expectedPages =
@@ -234,8 +379,7 @@ export function createPdfMiddleware(
       if (!input || !validId(input.inscripcionId) || !validId(input.periodoId) || !validHuella(input.huella)) {
         throw new PdfError('Solicitud inválida.', 400);
       }
-      if (busy) throw new PdfError('Hay otro PDF en preparación. Volvé a intentarlo en unos segundos.', 429);
-      busy = true;
+      await acquireRenderSlot(request);
       acquired = true;
       const readSnapshot = async (): Promise<DocumentSnapshot> => {
         const result = await fetch(
@@ -256,13 +400,12 @@ export function createPdfMiddleware(
         throw new PdfError('El boletín cambió. Actualizá los datos y volvé a descargar el PDF.', 409);
       }
       const baseName = boletinFilename(snapshot.datos);
-      const pdf = await renderDocumentWithChromium(
+      const pdf = await browserPool.render(
         renderOrigin,
         '/boletin-render.html',
         '/__cys/render-input',
         snapshot,
         baseName,
-        runtime.chromium,
       );
       const expectedPages = Number(snapshot.datos.curso.nombre.trim()[0]) >= 4 ? 14 : 13;
       await validatePdfPages(pdf, expectedPages, 'La paginación del PDF requiere revisión.');
@@ -290,9 +433,10 @@ export function createPdfMiddleware(
         }),
       );
     } finally {
-      if (acquired) busy = false;
+      if (acquired) releaseRenderSlot();
     }
   };
+  return Object.assign(middleware, { dispose: browserPool.dispose });
 }
 
 export function localPdfPlugin(pocketBaseUrl: string): Plugin {
@@ -300,12 +444,14 @@ export function localPdfPlugin(pocketBaseUrl: string): Plugin {
     name: 'cys-local-pdf',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use(
-        createPdfMiddleware(pocketBaseUrl, {
-          root: server.config.root,
-          port: () => (server.httpServer?.address() as AddressInfo | null)?.port,
-        }),
-      );
+      const middleware = createPdfMiddleware(pocketBaseUrl, {
+        root: server.config.root,
+        port: () => (server.httpServer?.address() as AddressInfo | null)?.port,
+      });
+      server.middlewares.use(middleware);
+      server.httpServer?.once('close', () => {
+        void middleware.dispose();
+      });
     },
   };
 }

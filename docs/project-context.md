@@ -1,5 +1,13 @@
 # Contexto actual de Crecer y Ser
 
+## Descargas masivas centralizadas, exportación directa a carpeta y optimización del worker PDF — 6 de diciembre de 2026
+
+Para agilizar el envío secuencial y atómico por alumno a través de Acadeu (sin API) manteniendo intactas las descargas individuales (`Descargar PDF`) y por módulo (`Generar PDFs del curso` dentro de `Bimestres` e `Informes`), se incorporó la sección independiente **`Descargas masivas`** (`/app/descargas`) y se mejoró la infraestructura compartida de exportación PDF:
+- **Sección externa con control estricto de hito (`src/modules/descargas/`, `MainLayout.tsx`, `App.tsx`)**: selecciona el corte del ciclo según la hermandad oficial entre Boletines e Informes (`1.er Bimestre` → Boletín 1.° Bim. + Informe 1.er Bimestre; `2.° Bimestre` → Boletín 2.° Bim. + Informes 1.er Cuatrimestre; `3.er Bimestre` → Solo Boletín 3.° Bim.; `4.° Bimestre · Cierre de Ciclo` → Boletín 4.° Bim. + Asistencias finales B4 + Informes Ciclo Final en Primaria y 3 áreas de Ciclo Final en Nivel Inicial). Cada curso/sala se habilita únicamente cuando el **100% de sus requisitos** alcanza `LISTO_PARA_PDF` (y `COMPLETADO` en asistencias finales B4), deshabilitándose automáticamente ante cualquier retiro de visado, faltante documental o modificación, con desglose expandible por requisito y sincronización Realtime (`useDescargasRealtime.ts`).
+- **Árbol de carpetas por alumno y salida dual sin ZIP (`src/shared/pdf/pdfZipBuilder.ts`, `src/shared/pdf/pdfDirectoryWriter.ts`, `PaqueteCursoModal.tsx`)**: al abrir `Descargar paquete`, primero ejecuta verificación documental alumno por alumno sin disparar Chromium; si está 100% verificado, permite **`Guardar en carpeta de la PC`** en streaming mediante File System Access API (`showDirectoryPicker`, Chrome/Edge escritorio) o **`Descargar ZIP`** como alternativa/fallback. Genera siempre PDFs separados organizados en `<Curso - Corte Año>/<Apellido, Nombre>/*.pdf` junto a `_Control_Envio.txt`.
+- **Paridad en lotes puntuales existentes (`UX-03`, `SharedBatchPdfModal.tsx`, `informePdf.service.ts`)**: `BatchDocumentModal` y `BatchInformeModal` incorporan carpeta raíz automática dentro de cada ZIP, botón opcional `Guardar en carpeta` en navegadores compatibles y corrección de `formatInformeZipFilename` para incluir el tipo de informe (`INFORME FINAL`, `INFORME 1 CUATRIMESTRE`, `INFORME 1 BIMESTRE`).
+- **Worker PDF optimizado (`scripts/local-pdf-plugin.ts`, `scripts/pdf-worker.ts`)**: reutiliza una instancia persistente de Chromium creando y cerrando un `BrowserContext`/`Page` limpio por cada PDF (con cierre automático por inactividad de 90 s y apagado limpio en `SIGTERM`/`SIGINT`), y reemplaza el rechazo inmediato `429` por una cola FIFO acotada para tolerar descargas simultáneas sin interrumpir lotes. Sin cambios de esquema ni migraciones en PocketBase.
+
 ## Estandarización integral de componentes UI sobre Ant Design (Fases 1 a 4) — 5 de diciembre de 2026
 
 Para consolidar la identidad visual de toda la aplicación (`/app` y portales públicos `/carga*`) sin sobre-ingeniería (manteniendo controles atómicos nativos de Ant Design gobernados por `src/theme/themeConfig.ts` y eliminando la deriva visual entre pantallas):
@@ -195,6 +203,7 @@ Crecer y Ser es una aplicación web de gestión escolar conectada directamente a
 | `/carga-informe` | Carga pública de informes mediante token docente |
 | `/app/alumnos` | Directorio y gestión de alumnos (Nivel Inicial y Primario) |
 | `/app/informes` | Informes de maestras: selección de tipo, tablero y revisión |
+| `/app/descargas` | Descargas masivas: paquetes completos por hito y curso/sala |
 | `/app/boletines` | Redirección de compatibilidad a Bimestres |
 | `/app/boletines/calificaciones` | Bimestres: selección, tablero de carga y revisión |
 | `/app/boletines/constructor` | Constructor de la malla curricular |

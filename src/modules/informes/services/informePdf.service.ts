@@ -50,13 +50,19 @@ export function formatInformeZipFilename(datos: InformeDocumentSnapshot['datos']
   if (!datos?.curso) {
     return 'informes.zip';
   }
+  const typeLabel =
+    datos.tipoInforme === 'CICLO_FINAL'
+      ? 'INFORME FINAL'
+      : datos.tipoInforme === 'PRIMER_CUATRIMESTRE'
+        ? 'INFORME 1 CUATRIMESTRE'
+        : 'INFORME 1 BIMESTRE';
   const rawSubjectLabel = datos.materia?.etiquetaPdf || datos.materia?.nombre;
   const formattedSubjectLabel = rawSubjectLabel ? formatMateriaNombreUI(rawSubjectLabel) : '';
   const subjLabel = formattedSubjectLabel
     ? ` - ${formattedSubjectLabel.toUpperCase()}`
     : '';
   return `${sanitizePdfFilename(
-    `${datos.curso.nombre}${subjLabel} - INFORMES ${datos.ciclo.ano}`,
+    `${datos.curso.nombre}${subjLabel} - ${typeLabel} ${datos.ciclo.ano}`,
   )}.zip`;
 }
 

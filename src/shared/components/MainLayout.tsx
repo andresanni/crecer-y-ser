@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Layout, Menu, Tag, Spin, Space, Dropdown, Avatar, Breadcrumb, Button, Drawer, Grid, Alert, Badge, ConfigProvider } from 'antd';
-import { TeamOutlined, LogoutOutlined, CalendarOutlined, MenuOutlined, MenuFoldOutlined, MenuUnfoldOutlined, GlobalOutlined, ScheduleOutlined, SettingOutlined, CheckSquareOutlined, FileTextOutlined } from '@ant-design/icons';
+import { TeamOutlined, LogoutOutlined, CalendarOutlined, MenuOutlined, MenuFoldOutlined, MenuUnfoldOutlined, GlobalOutlined, ScheduleOutlined, SettingOutlined, CheckSquareOutlined, FileTextOutlined, CloudDownloadOutlined } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store/appStore';
 import pb from '../../core/pocketbase';
@@ -16,6 +16,7 @@ const sections = [
   { key: '/app/boletines/constructor', label: 'Constructor', icon: <SettingOutlined /> },
   { key: '/app/asistencias', label: 'Asistencias', icon: <CheckSquareOutlined /> },
   { key: '/app/informes', label: 'Informes', icon: <FileTextOutlined /> },
+  { key: '/app/descargas', label: 'Descargas masivas', icon: <CloudDownloadOutlined /> },
 ];
 
 export const MainLayout = () => {
@@ -62,6 +63,7 @@ export const MainLayout = () => {
           },
           sections[4],
           sections[5],
+          sections[6],
         ]}
         onClick={({ key }) => { navigate(key); setMobileOpen(false); }}
       />

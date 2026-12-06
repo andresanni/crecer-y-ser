@@ -57,6 +57,7 @@ export interface CourseExpandTriggerProps {
   levelName?: string | null;
   expanded: boolean;
   onToggle: () => void;
+  ariaSubject?: string;
 }
 
 export const CourseExpandTrigger = ({
@@ -64,13 +65,14 @@ export const CourseExpandTrigger = ({
   levelName,
   expanded,
   onToggle,
+  ariaSubject = 'nómina',
 }: CourseExpandTriggerProps) => (
   <button
     type="button"
     className={styles.expandTrigger}
     onClick={onToggle}
     aria-expanded={expanded}
-    aria-label={`${expanded ? 'Ocultar' : 'Ver'} nómina de ${courseName}`}
+    aria-label={`${expanded ? 'Ocultar' : 'Ver'} ${ariaSubject} de ${courseName}`}
   >
     <span className={styles.chevron} aria-hidden="true">
       {expanded ? <DownOutlined /> : <RightOutlined />}
