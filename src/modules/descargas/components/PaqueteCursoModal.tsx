@@ -78,14 +78,32 @@ export function PaqueteCursoModal({
   const [exportSuccess, setExportSuccess] = useState('');
   const [completedDocs, setCompletedDocs] = useState(0);
   const [studentProgress, setStudentProgress] = useState<Record<string, StudentProgressRecord>>({});
-  const controllerRef = useRef<AbortController | null>(null);
+  const verifyControllerRef = useRef<AbortController | null>(null);
+  const exportControllerRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const rowRef = useRef(row);
+  const onMilestoneInvalidatedRef = useRef(onMilestoneInvalidated);
   const directorySupported = isDirectoryExportSupported();
   const exporting = exportMode !== null;
 
+  useEffect(() => {
+    rowRef.current = row;
+    onMilestoneInvalidatedRef.current = onMilestoneInvalidated;
+  }, [onMilestoneInvalidated, row]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      verifyControllerRef.current?.abort();
+      exportControllerRef.current?.abort();
+    };
+  }, []);
+
   const runVerification = useCallback(async () => {
-    controllerRef.current?.abort();
+    verifyControllerRef.current?.abort();
     const current = new AbortController();
-    controllerRef.current = current;
+    verifyControllerRef.current = current;
 
     setVerifying(true);
     setVerifyError('');
@@ -95,12 +113,12 @@ export function PaqueteCursoModal({
 
     try {
       const result = await descargasService.verifyCoursePackage(
-        row,
+        rowRef.current,
         hito,
         cicloAno,
         current.signal,
       );
-      if (current.signal.aborted) return;
+      if (current.signal.aborted || !mountedRef.current) return;
 
       const initialProgress: Record<string, StudentProgressRecord> = {};
       for (const student of result.alumnos) {
@@ -113,10 +131,10 @@ export function PaqueteCursoModal({
       setVerificacion(result);
       setStudentProgress(initialProgress);
       if (!result.habilitadoParaExportar) {
-        onMilestoneInvalidated?.();
+        onMilestoneInvalidatedRef.current?.();
       }
     } catch (cause) {
-      if (!current.signal.aborted) {
+      if (!current.signal.aborted && mountedRef.current) {
         setVerifyError(
           describePdfError(
             cause,
@@ -126,23 +144,26 @@ export function PaqueteCursoModal({
         );
       }
     } finally {
-      if (!current.signal.aborted && controllerRef.current === current) {
-        setVerifying(false);
-        controllerRef.current = null;
+      if (verifyControllerRef.current === current) {
+        verifyControllerRef.current = null;
+        if (mountedRef.current) {
+          setVerifying(false);
+        }
       }
     }
-  }, [cicloAno, hito, onMilestoneInvalidated, row]);
+  }, [cicloAno, hito]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void runVerification(), 0);
     return () => {
       window.clearTimeout(timer);
-      controllerRef.current?.abort();
+      verifyControllerRef.current?.abort();
     };
-  }, [runVerification]);
+  }, [runVerification, row.cursoId]);
 
   const handleClose = () => {
-    controllerRef.current?.abort();
+    verifyControllerRef.current?.abort();
+    exportControllerRef.current?.abort();
     onClose();
   };
 
@@ -184,7 +205,7 @@ export function PaqueteCursoModal({
     }
 
     const current = new AbortController();
-    controllerRef.current = current;
+    exportControllerRef.current = current;
     setExportMode(mode);
     resetProgressForExport(verificacion);
 
@@ -315,7 +336,7 @@ export function PaqueteCursoModal({
         );
       }
     } catch (cause) {
-      if (!current.signal.aborted && !isDirectoryPickerAbortError(cause)) {
+      if (!current.signal.aborted && mountedRef.current && !isDirectoryPickerAbortError(cause)) {
         setExportError(
           describePdfError(
             cause,
@@ -323,12 +344,14 @@ export function PaqueteCursoModal({
             'No se pudo completar la exportación del paquete.',
           ),
         );
-        onMilestoneInvalidated?.();
+        onMilestoneInvalidatedRef.current?.();
       }
     } finally {
-      if (!current.signal.aborted && controllerRef.current === current) {
-        setExportMode(null);
-        controllerRef.current = null;
+      if (exportControllerRef.current === current) {
+        exportControllerRef.current = null;
+        if (mountedRef.current) {
+          setExportMode(null);
+        }
       }
     }
   };

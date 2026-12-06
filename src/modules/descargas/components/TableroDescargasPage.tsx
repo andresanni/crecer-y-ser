@@ -54,10 +54,15 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
   const [activePackageRow, setActivePackageRow] = useState<CursoHitoDescargaRow | null>(null);
+  const modalOpenRef = useRef(false);
   const requestSeqRef = useRef(0);
   const inFlightRef = useRef(false);
   const dirtyRef = useRef(false);
   const refreshBoardRef = useRef<(silent?: boolean) => Promise<void>>(async () => undefined);
+
+  useEffect(() => {
+    modalOpenRef.current = activePackageRow !== null;
+  }, [activePackageRow]);
 
   useEffect(() => {
     refreshBoardRef.current = async (silent = false) => {
@@ -110,8 +115,19 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
     return () => window.clearTimeout(timer);
   }, [cicloAno, cicloId, hitoCodigo]);
 
-  const handleRealtimeChange = useCallback(() => {
+  const handleRealtimeChange = useCallback((source: 'realtime' | 'focus') => {
+    if (source === 'focus' && modalOpenRef.current) {
+      return;
+    }
     setSyncPending(true);
+    void refreshBoardRef.current(true);
+  }, []);
+
+  const handleClosePackageModal = useCallback(() => {
+    setActivePackageRow(null);
+  }, []);
+
+  const handleMilestoneInvalidated = useCallback(() => {
     void refreshBoardRef.current(true);
   }, []);
 
@@ -297,8 +313,8 @@ export const TableroDescargasPage: React.FC<TableroDescargasPageProps> = ({
           row={activePackageRow}
           hito={hito}
           cicloAno={cicloAno}
-          onClose={() => setActivePackageRow(null)}
-          onMilestoneInvalidated={() => void refreshBoardRef.current(true)}
+          onClose={handleClosePackageModal}
+          onMilestoneInvalidated={handleMilestoneInvalidated}
         />
       )}
     </SectionLayout>
