@@ -50,26 +50,26 @@ export const SemaforoStudentPills: React.FC<SemaforoStudentPillsProps> = ({
   const sizeClass = compact ? styles.pillCompact : '';
   return (
     <span className={styles.semaforoGroup}>
-      <Tooltip title={`${semaforo.verde} indicador(es) en nivel logrado`}>
+      <Tooltip title={showLabels ? undefined : `${semaforo.verde} indicador(es) en nivel logrado`}>
         <span className={`${styles.pillBase} ${sizeClass} ${semaforo.verde > 0 ? styles.toneVerde : styles.toneMuted}`}>
           <span className={styles.dot} aria-hidden="true" />
           <span>{showLabels ? `${semaforo.verde} logrados` : semaforo.verde}</span>
         </span>
       </Tooltip>
-      <Tooltip title={`${semaforo.amarillo} indicador(es) en proceso`}>
+      <Tooltip title={showLabels ? undefined : `${semaforo.amarillo} indicador(es) en proceso`}>
         <span className={`${styles.pillBase} ${sizeClass} ${semaforo.amarillo > 0 ? styles.toneAmarillo : styles.toneMuted}`}>
           <span className={styles.dot} aria-hidden="true" />
           <span>{showLabels ? `${semaforo.amarillo} en proceso` : semaforo.amarillo}</span>
         </span>
       </Tooltip>
-      <Tooltip title={`${semaforo.rojo} indicador(es) en nivel bajo o a observar`}>
+      <Tooltip title={showLabels ? undefined : `${semaforo.rojo} indicador(es) en nivel bajo o a observar`}>
         <span className={`${styles.pillBase} ${sizeClass} ${semaforo.rojo > 0 ? styles.toneRojo : styles.toneMuted}`}>
           <span className={styles.dot} aria-hidden="true" />
           <span>{showLabels ? `${semaforo.rojo} bajos` : semaforo.rojo}</span>
         </span>
       </Tooltip>
       {semaforo.neutro > 0 && (
-        <Tooltip title={`${semaforo.neutro} indicador(es) marcado(s) como no trabajado (A)`}>
+        <Tooltip title={showLabels ? undefined : `${semaforo.neutro} indicador(es) marcado(s) como no trabajado (A)`}>
           <span className={`${styles.pillBase} ${sizeClass} ${styles.toneNeutro}`}>
             <span className={styles.dot} aria-hidden="true" />
             <span>{showLabels ? `${semaforo.neutro} sin trabajar` : `A: ${semaforo.neutro}`}</span>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { DownOutlined, RightOutlined } from '@ant-design/icons';
-import { Tag, Tooltip } from 'antd';
+import { Tag } from 'antd';
 import { getCourseVisualConfig } from '../utils/courseVisuals';
 import styles from './CourseBadge.module.css';
 
@@ -65,18 +65,16 @@ export const CourseExpandTrigger = ({
   expanded,
   onToggle,
 }: CourseExpandTriggerProps) => (
-  <Tooltip title={expanded ? 'Ocultar nómina de alumnos' : 'Ver nómina de alumnos del curso'}>
-    <button
-      type="button"
-      className={styles.expandTrigger}
-      onClick={onToggle}
-      aria-expanded={expanded}
-      aria-label={`${expanded ? 'Ocultar' : 'Ver'} nómina de ${courseName}`}
-    >
-      <span className={styles.chevron} aria-hidden="true">
-        {expanded ? <DownOutlined /> : <RightOutlined />}
-      </span>
-      <CourseBadge courseName={courseName} levelName={levelName} format="compact" />
-    </button>
-  </Tooltip>
+  <button
+    type="button"
+    className={styles.expandTrigger}
+    onClick={onToggle}
+    aria-expanded={expanded}
+    aria-label={`${expanded ? 'Ocultar' : 'Ver'} nómina de ${courseName}`}
+  >
+    <span className={styles.chevron} aria-hidden="true">
+      {expanded ? <DownOutlined /> : <RightOutlined />}
+    </span>
+    <CourseBadge courseName={courseName} levelName={levelName} format="compact" />
+  </button>
 );

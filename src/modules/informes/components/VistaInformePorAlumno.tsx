@@ -935,46 +935,42 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
                                   </Button>
                                 );
                               })}
-                              <Tooltip title="Cancelar">
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  shape="circle"
-                                  icon={<CloseOutlined />}
-                                  onClick={() => setEditingItemId(null)}
-                                  aria-label="Cancelar edición de este ítem"
-                                />
-                              </Tooltip>
+                              <Button
+                                type="text"
+                                size="small"
+                                shape="circle"
+                                icon={<CloseOutlined />}
+                                onClick={() => setEditingItemId(null)}
+                                aria-label="Cancelar edición de este ítem"
+                              />
                             </div>
                           ) : (
                             <div className={styles.valueReadOnlyGroup}>
-                              <Tooltip title="Modificar valoración">
-                                <span
-                                  role="button"
-                                  tabIndex={0}
-                                  onClick={() => !saving && setEditingItemId(item.id)}
-                                  onKeyDown={(e) => {
-                                    if (!saving && (e.key === 'Enter' || e.key === ' ')) {
-                                      e.preventDefault();
-                                      setEditingItemId(item.id);
-                                    }
-                                  }}
-                                  className={styles.clickablePillWrapper}
-                                  style={{ cursor: saving ? 'not-allowed' : 'pointer' }}
-                                >
-                                  {currentCode && currentTone ? (
-                                    <InformeTonePill
-                                      tone={currentTone}
-                                      label={escalaItemLabelByCode.get(currentCode) || currentCode}
-                                      className={styles.valueTonePill}
-                                    />
-                                  ) : (
-                                    <Text type="secondary" style={{ cursor: 'inherit' }}>
-                                      Sin calificar
-                                    </Text>
-                                  )}
-                                </span>
-                              </Tooltip>
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => !saving && setEditingItemId(item.id)}
+                                onKeyDown={(e) => {
+                                  if (!saving && (e.key === 'Enter' || e.key === ' ')) {
+                                    e.preventDefault();
+                                    setEditingItemId(item.id);
+                                  }
+                                }}
+                                className={styles.clickablePillWrapper}
+                                style={{ cursor: saving ? 'not-allowed' : 'pointer' }}
+                              >
+                                {currentCode && currentTone ? (
+                                  <InformeTonePill
+                                    tone={currentTone}
+                                    label={escalaItemLabelByCode.get(currentCode) || currentCode}
+                                    className={styles.valueTonePill}
+                                  />
+                                ) : (
+                                  <Text type="secondary" style={{ cursor: 'inherit' }}>
+                                    Sin calificar
+                                  </Text>
+                                )}
+                              </span>
                               {isIsolatedA && (
                                 <Tooltip title="La mayoría de los alumnos del grado tienen este contenido evaluado con B, C o D. Verificá si corresponde «A» (no trabajado) o si fue un error de selección.">
                                   <span className={styles.isolatedHintPill}>
@@ -983,17 +979,15 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
                                   </span>
                                 </Tooltip>
                               )}
-                              <Tooltip title="Modificar valoración">
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  shape="circle"
-                                  icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
-                                  disabled={saving}
-                                  onClick={() => setEditingItemId(item.id)}
-                                  aria-label={`Modificar valoración de ítem ${item.ordenVisual}`}
-                                />
-                              </Tooltip>
+                              <Button
+                                type="text"
+                                size="small"
+                                shape="circle"
+                                icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
+                                disabled={saving}
+                                onClick={() => setEditingItemId(item.id)}
+                                aria-label={`Modificar valoración de ítem ${item.ordenVisual}`}
+                              />
                             </div>
                           )}
                         </td>
@@ -1056,60 +1050,54 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
                       </Button>
                     );
                   })}
-                  <Tooltip title="Cancelar">
-                    <Button
-                      type="text"
-                      size="small"
-                      shape="circle"
-                      icon={<CloseOutlined />}
-                      onClick={() => setEditingDesempeno(false)}
-                      aria-label="Cancelar modificación de desempeño general"
-                    />
-                  </Tooltip>
+                  <Button
+                    type="text"
+                    size="small"
+                    shape="circle"
+                    icon={<CloseOutlined />}
+                    onClick={() => setEditingDesempeno(false)}
+                    aria-label="Cancelar modificación de desempeño general"
+                  />
                 </div>
               ) : (
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <Tooltip title="Modificar desempeño general">
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => !saving && setEditingDesempeno(true)}
-                      onKeyDown={(e) => {
-                        if (!saving && (e.key === 'Enter' || e.key === ' ')) {
-                          e.preventDefault();
-                          setEditingDesempeno(true);
-                        }
-                      }}
-                      style={{
-                        cursor: saving ? 'not-allowed' : 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                    >
-                      {draftDesempeno ? (
-                        <InformeTonePill
-                          tone={getGeneralPerformanceTone(draftDesempeno)}
-                          label={escalaDesempenoLabelByCode.get(draftDesempeno) || draftDesempeno}
-                          className={styles.generalTonePill}
-                        />
-                      ) : (
-                        <Text type="secondary" style={{ cursor: 'inherit' }}>
-                          Sin calificación general
-                        </Text>
-                      )}
-                    </span>
-                  </Tooltip>
-                  <Tooltip title="Modificar desempeño general">
-                    <Button
-                      type="text"
-                      size="small"
-                      shape="circle"
-                      icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
-                      disabled={saving}
-                      onClick={() => setEditingDesempeno(true)}
-                      aria-label="Modificar desempeño general"
-                    />
-                  </Tooltip>
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => !saving && setEditingDesempeno(true)}
+                    onKeyDown={(e) => {
+                      if (!saving && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setEditingDesempeno(true);
+                      }
+                    }}
+                    style={{
+                      cursor: saving ? 'not-allowed' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {draftDesempeno ? (
+                      <InformeTonePill
+                        tone={getGeneralPerformanceTone(draftDesempeno)}
+                        label={escalaDesempenoLabelByCode.get(draftDesempeno) || draftDesempeno}
+                        className={styles.generalTonePill}
+                      />
+                    ) : (
+                      <Text type="secondary" style={{ cursor: 'inherit' }}>
+                        Sin calificación general
+                      </Text>
+                    )}
+                  </span>
+                  <Button
+                    type="text"
+                    size="small"
+                    shape="circle"
+                    icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
+                    disabled={saving}
+                    onClick={() => setEditingDesempeno(true)}
+                    aria-label="Modificar desempeño general"
+                  />
                 </div>
               )}
             </div>
@@ -1159,17 +1147,15 @@ export const VistaInformePorAlumno: React.FC<VistaInformePorAlumnoProps> = ({
               ) : (
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
                   <Text style={{ whiteSpace: 'pre-wrap' }}>{draftObservaciones.trim() || '-'}</Text>
-                  <Tooltip title="Modificar observaciones">
-                    <Button
-                      type="text"
-                      size="small"
-                      shape="circle"
-                      icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
-                      disabled={saving}
-                      onClick={() => setEditingObservaciones(true)}
-                      aria-label="Modificar observaciones"
-                    />
-                  </Tooltip>
+                  <Button
+                    type="text"
+                    size="small"
+                    shape="circle"
+                    icon={<EditOutlined style={{ fontSize: 13, color: 'var(--cys-color-primary-text)' }} />}
+                    disabled={saving}
+                    onClick={() => setEditingObservaciones(true)}
+                    aria-label="Modificar observaciones"
+                  />
                 </div>
               )}
             </div>

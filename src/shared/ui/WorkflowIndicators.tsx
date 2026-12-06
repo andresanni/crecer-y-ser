@@ -192,17 +192,17 @@ export const RefreshSyncButton = ({
   onClick,
 }: RefreshSyncButtonProps) => {
   const effectiveLabel = pending ? pendingTooltip : tooltip;
-  return (
-    <Tooltip title={effectiveLabel}>
-      <Badge dot={pending}>
-        <Button
-          icon={<ReloadOutlined />}
-          loading={loading}
-          disabled={disabled}
-          onClick={onClick}
-          aria-label={effectiveLabel}
-        />
-      </Badge>
-    </Tooltip>
+  const control = (
+    <Badge dot={pending}>
+      <Button
+        icon={<ReloadOutlined />}
+        loading={loading}
+        disabled={disabled}
+        onClick={onClick}
+        aria-label={effectiveLabel}
+      />
+    </Badge>
   );
+
+  return pending ? <Tooltip title={pendingTooltip}>{control}</Tooltip> : control;
 };

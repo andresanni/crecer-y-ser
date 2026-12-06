@@ -1052,16 +1052,14 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                 </div>
               }
             >
-              <Tooltip title={`${totalStudentSuggestions} sugerencias`}>
-                <button
-                  type="button"
-                  className={styles.studentHintButton}
-                  aria-label={`${totalStudentSuggestions} sugerencias`}
-                >
-                  <BulbOutlined />
-                  <span>{totalStudentSuggestions}</span>
-                </button>
-              </Tooltip>
+              <button
+                type="button"
+                className={styles.studentHintButton}
+                aria-label={`${totalStudentSuggestions} sugerencias`}
+              >
+                <BulbOutlined />
+                <span>{totalStudentSuggestions}</span>
+              </button>
             </Popover>
           )}
           {access.mode === 'magic-link' && (
@@ -1380,7 +1378,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                 </Button>
               </Space>
             ) : (
-              <Tooltip title={editingMateriaId || editingSection ? 'Guardá o descartá la sección que estás editando.' : 'Editar integración escolar'}>
+              <Tooltip title={editingMateriaId || editingSection ? 'Guardá o descartá la sección que estás editando.' : undefined}>
                 <Button
                   size="small"
                   icon={<EditOutlined />}
@@ -1739,7 +1737,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                           </Button>
                         </Space>
                       ) : (
-                        <Tooltip title={anotherEditorIsActive ? 'Guardá o descartá la sección que estás editando.' : 'Editar únicamente esta materia'}>
+                        <Tooltip title={anotherEditorIsActive ? 'Guardá o descartá la sección que estás editando.' : undefined}>
                           <Button
                             size="small"
                             icon={<EditOutlined />}
@@ -1801,16 +1799,14 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                                 <Typography.Text strong className={styles.gradeValue}>
                                   {valoresEscalaById.get(valActual)?.etiqueta || 'Sin calificar'}
                                 </Typography.Text>
-                                <Tooltip title="Modificar calificación">
-                                  <Button
-                                    type="text"
-                                    size="small"
-                                    shape="circle"
-                                    aria-label="Modificar calificación"
-                                    icon={<EditOutlined />}
-                                    onClick={() => setEditingGradeField(criterioFieldKey(cm.id, crit.id))}
-                                  />
-                                </Tooltip>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  shape="circle"
+                                  aria-label="Modificar calificación"
+                                  icon={<EditOutlined />}
+                                  onClick={() => setEditingGradeField(criterioFieldKey(cm.id, crit.id))}
+                                />
                               </Space>
                             ) : (
                               <div className={styles.gradeEditor}>
@@ -1841,16 +1837,14 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                                 {access.mode === 'magic-link'
                                   && valActual
                                   && editingGradeField === criterioFieldKey(cm.id, crit.id) && (
-                                  <Tooltip title="Cancelar modificación">
-                                    <Button
-                                      type="text"
-                                      size="small"
-                                      shape="circle"
-                                      aria-label="Cancelar modificación"
-                                      icon={<CloseOutlined />}
-                                      onClick={() => setEditingGradeField(null)}
-                                    />
-                                  </Tooltip>
+                                  <Button
+                                    type="text"
+                                    size="small"
+                                    shape="circle"
+                                    aria-label="Cancelar modificación"
+                                    icon={<CloseOutlined />}
+                                    onClick={() => setEditingGradeField(null)}
+                                  />
                                 )}
                               </div>
                             )}
@@ -1923,16 +1917,14 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                               <Typography.Text strong className={styles.gradeValue}>
                                 {valoresEscalaById.get(mat.calificacionGeneralId)?.etiqueta || 'Sin calificar'}
                               </Typography.Text>
-                              <Tooltip title="Modificar calificación">
-                                <Button
-                                  type="text"
-                                  size="small"
-                                  shape="circle"
-                                  aria-label="Modificar calificación general"
-                                  icon={<EditOutlined />}
-                                  onClick={() => setEditingGradeField(calificacionGeneralFieldKey(cm.id))}
-                                />
-                              </Tooltip>
+                              <Button
+                                type="text"
+                                size="small"
+                                shape="circle"
+                                aria-label="Modificar calificación general"
+                                icon={<EditOutlined />}
+                                onClick={() => setEditingGradeField(calificacionGeneralFieldKey(cm.id))}
+                              />
                             </Space>
                           ) : (
                             <div className={styles.gradeEditor}>
@@ -1963,16 +1955,14 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                               {access.mode === 'magic-link'
                                 && mat.calificacionGeneralId
                                 && editingGradeField === calificacionGeneralFieldKey(cm.id) && (
-                                <Tooltip title="Cancelar modificación">
-                                  <Button
-                                    type="text"
-                                    size="small"
-                                    shape="circle"
-                                    aria-label="Cancelar modificación"
-                                    icon={<CloseOutlined />}
-                                    onClick={() => setEditingGradeField(null)}
-                                  />
-                                </Tooltip>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  shape="circle"
+                                  aria-label="Cancelar modificación"
+                                  icon={<CloseOutlined />}
+                                  onClick={() => setEditingGradeField(null)}
+                                />
                               )}
                             </div>
                           )}
@@ -2024,7 +2014,7 @@ export const VistaPorAlumno: React.FC<VistaPorAlumnoProps> = ({
                       </Button>
                     </Space>
                   ) : (
-                    <Tooltip title={editingMateriaId || editingSection ? 'Guardá o descartá la sección que estás editando.' : 'Editar asistencias y observaciones'}>
+                    <Tooltip title={editingMateriaId || editingSection ? 'Guardá o descartá la sección que estás editando.' : undefined}>
                       <Button
                         size="small"
                         icon={<EditOutlined />}

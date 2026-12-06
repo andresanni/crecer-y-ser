@@ -12,6 +12,7 @@ export const DataTableCard = <RecordType extends object>({
   toolbar,
   cardClassName,
   className,
+  showSorterTooltip = false,
   ...tableProps
 }: DataTableCardProps<RecordType>) => (
   <Card
@@ -21,6 +22,7 @@ export const DataTableCard = <RecordType extends object>({
     {toolbar && <div className={styles.toolbar}>{toolbar}</div>}
     <Table<RecordType>
       {...tableProps}
+      showSorterTooltip={showSorterTooltip}
       className={[styles.table, className].filter(Boolean).join(' ')}
     />
   </Card>

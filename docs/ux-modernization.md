@@ -74,6 +74,7 @@ Los meses abiertos conservan la etiqueta verde con verificación y texto `Abiert
 - Mantener foco visible, navegación por teclado, cierre con Escape y retorno del foco.
 - No usar color como único indicador de estado.
 - No mostrar éxito, conexión o disponibilidad sin evidencia real del modelo o la API.
+- Priorizar una UX limpia y evitar la sobreinformación en `Tooltip`: no agregar `<Tooltip>` por defecto ni por iniciativa propia (invertir el control: sumar uno sólo cuando sea estrictamente necesario o a pedido explícito). Reservarlo únicamente para abreviaturas/códigos compactos, sugerencias pedagógicas, motivos de bloqueo/deshabilitación (sólo cuando el control está bloqueado) y botones solo-ícono no obvios; nunca repetir el texto de un botón ni activar `showSorterTooltip` en tablas.
 - No agregar comentarios al código; registrar decisiones duraderas en esta documentación.
 
 ## Validación

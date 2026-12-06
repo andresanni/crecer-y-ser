@@ -491,41 +491,32 @@ const CriteriosManagerSession: React.FC<Props> = ({ cursoMateria, readOnly = fal
 
                     { }
                     <Space size={4} align="center">
-                      <Tooltip title="Editar redacción de este criterio">
-                        <Button
-                          size="small"
-                          icon={<EditOutlined />}
-                          disabled={readOnly}
-                          onClick={() => handleStartEdit(index)}
-                          style={{
-                            borderRadius: 6,
-                            fontSize: 12,
-                            fontWeight: 500,
-                          }}
-                        >
-                          Editar
-                        </Button>
-                      </Tooltip>
+                      <Button
+                        size="small"
+                        icon={<EditOutlined />}
+                        disabled={readOnly}
+                        onClick={() => handleStartEdit(index)}
+                      >
+                        Editar
+                      </Button>
 
                       <Space size={1}>
-                        <Tooltip title="Mover arriba">
-                          <Button
-                            size="small"
-                            type="text"
-                            icon={<ArrowUpOutlined className={ui.smallText} />}
-                            disabled={readOnly || index === 0 || saving}
-                            onClick={() => handleMove(index, 'up')}
-                          />
-                        </Tooltip>
-                        <Tooltip title="Mover abajo">
-                          <Button
-                            size="small"
-                            type="text"
-                            icon={<ArrowDownOutlined className={ui.smallText} />}
-                            disabled={readOnly || index === criterios.length - 1 || saving}
-                            onClick={() => handleMove(index, 'down')}
-                          />
-                        </Tooltip>
+                        <Button
+                          size="small"
+                          type="text"
+                          aria-label="Mover criterio arriba"
+                          icon={<ArrowUpOutlined className={ui.smallText} />}
+                          disabled={readOnly || index === 0 || saving}
+                          onClick={() => handleMove(index, 'up')}
+                        />
+                        <Button
+                          size="small"
+                          type="text"
+                          aria-label="Mover criterio abajo"
+                          icon={<ArrowDownOutlined className={ui.smallText} />}
+                          disabled={readOnly || index === criterios.length - 1 || saving}
+                          onClick={() => handleMove(index, 'down')}
+                        />
                       </Space>
                     </Space>
                   </div>

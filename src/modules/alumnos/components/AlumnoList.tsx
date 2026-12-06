@@ -445,15 +445,9 @@ export const AlumnoList: React.FC = () => {
                   {record.apellidos}, {record.nombres}
                 </span>
                 {isBaja && (
-                  <Tooltip
-                    title={`Baja registrada: ${
-                      record.fechaEgreso ? dayjs(record.fechaEgreso).format('DD/MM/YYYY') : 'Sin fecha especificada'
-                    }`}
-                  >
-                    <Tag color="error" className={ui.statusTag}>
-                      Baja {record.fechaEgreso ? `(${dayjs(record.fechaEgreso).format('DD/MM/YY')})` : ''}
-                    </Tag>
-                  </Tooltip>
+                  <Tag color="error" className={ui.statusTag}>
+                    Baja {record.fechaEgreso ? `(${dayjs(record.fechaEgreso).format('DD/MM/YY')})` : ''}
+                  </Tag>
                 )}
                 {!(/inic|jard[ií]n/i.test(record.nivelNombre || '') || /sala/i.test(record.cursoNombre || '')) &&
                   record.cursadaEstado === 'CONFIRMADA' &&
@@ -591,11 +585,9 @@ export const AlumnoList: React.FC = () => {
               />
             </Tooltip>
           ) : (
-            <Tooltip title={`Baja registrada: ${record.fechaEgreso ? dayjs(record.fechaEgreso).format('DD/MM/YYYY') : 'Sin fecha'}`}>
-              <Tag color="error" style={{ margin: 0, fontSize: 11, cursor: 'default', fontWeight: 600 }}>
-                Baja
-              </Tag>
-            </Tooltip>
+            <Tag color="error" className={ui.statusTag}>
+              Baja
+            </Tag>
           )}
           <Tooltip title="Eliminar alumno">
             <Popconfirm

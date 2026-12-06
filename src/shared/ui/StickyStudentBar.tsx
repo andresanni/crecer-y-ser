@@ -1,6 +1,6 @@
 import { forwardRef, type CSSProperties, type ReactNode } from 'react';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { Button, Tooltip } from 'antd';
+import { Button } from 'antd';
 import styles from './StickyStudentBar.module.css';
 
 export interface StickyStudentBarProps {
@@ -42,30 +42,26 @@ export const StickyStudentBar = forwardRef<HTMLDivElement, StickyStudentBarProps
       >
         <div className={styles.navigation}>
           {statusNotice && <span className={styles.statusNotice}>{statusNotice}</span>}
-          <Tooltip title="Alumno anterior">
-            <Button
-              icon={<LeftOutlined />}
-              disabled={prevDisabled}
-              onClick={onPrev}
-              aria-label="Alumno anterior"
-              className={styles.navButton}
-            >
-              <span className={styles.navLabel}>Anterior</span>
-            </Button>
-          </Tooltip>
+          <Button
+            icon={<LeftOutlined />}
+            disabled={prevDisabled}
+            onClick={onPrev}
+            aria-label="Alumno anterior"
+            className={styles.navButton}
+          >
+            <span className={styles.navLabel}>Anterior</span>
+          </Button>
           <div className={styles.selectorSlot}>{selector}</div>
-          <Tooltip title="Alumno siguiente">
-            <Button
-              icon={<RightOutlined />}
-              iconPosition="end"
-              disabled={nextDisabled}
-              onClick={onNext}
-              aria-label="Alumno siguiente"
-              className={styles.navButton}
-            >
-              <span className={styles.navLabel}>Siguiente</span>
-            </Button>
-          </Tooltip>
+          <Button
+            icon={<RightOutlined />}
+            iconPosition="end"
+            disabled={nextDisabled}
+            onClick={onNext}
+            aria-label="Alumno siguiente"
+            className={styles.navButton}
+          >
+            <span className={styles.navLabel}>Siguiente</span>
+          </Button>
         </div>
         {actions && <div className={styles.actions}>{actions}</div>}
       </div>

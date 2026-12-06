@@ -11,7 +11,6 @@ import {
   Tag,
   App,
   Popconfirm,
-  Tooltip,
   Row,
   Col,
   Empty,
@@ -258,30 +257,28 @@ export const BoletinConfigPage: React.FC = () => {
       align: 'center',
       render: (_, __, index) => (
         <Space size={2}>
-          <Tooltip title="Subir">
-            <Button
-              size="small"
-              type="text"
-              icon={<ArrowUpOutlined />}
-              disabled={configurationLocked || index === 0 || reordering}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleMoveMateria(index, 'up');
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Bajar">
-            <Button
-              size="small"
-              type="text"
-              icon={<ArrowDownOutlined />}
-              disabled={configurationLocked || index === cursoMaterias.length - 1 || reordering}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleMoveMateria(index, 'down');
-              }}
-            />
-          </Tooltip>
+          <Button
+            size="small"
+            type="text"
+            icon={<ArrowUpOutlined />}
+            aria-label="Subir materia"
+            disabled={configurationLocked || index === 0 || reordering}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleMoveMateria(index, 'up');
+            }}
+          />
+          <Button
+            size="small"
+            type="text"
+            icon={<ArrowDownOutlined />}
+            aria-label="Bajar materia"
+            disabled={configurationLocked || index === cursoMaterias.length - 1 || reordering}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleMoveMateria(index, 'down');
+            }}
+          />
         </Space>
       ),
     },
@@ -468,19 +465,18 @@ export const BoletinConfigPage: React.FC = () => {
                       />
                     )}
 
-                    <Tooltip title="Recargar configuración de este curso">
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<ReloadOutlined />}
-                        onClick={() => {
-                          if (selectedCursoId) {
-                            loadMateriasCurso();
-                            loadProgresoGlobal();
-                          }
-                        }}
-                      />
-                    </Tooltip>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<ReloadOutlined />}
+                      aria-label="Recargar configuración de este curso"
+                      onClick={() => {
+                        if (selectedCursoId) {
+                          loadMateriasCurso();
+                          loadProgresoGlobal();
+                        }
+                      }}
+                    />
                   </Space>
                 </div>
 
