@@ -275,6 +275,7 @@ try {
     })
   );
 } finally {
+  await handler.dispose?.();
   server.close();
   backend.close();
 }
