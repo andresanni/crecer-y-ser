@@ -1,6 +1,6 @@
 # Política canónica de respaldos y crisis del VPS
 
-Actualizado: 28 de noviembre de 2026.
+Actualizado: 12 de diciembre de 2026.
 
 Este documento define la política oficial de copias de seguridad automatizadas, custodia de claves y recuperación ante desastres (DR) para el servidor de producción de **Crecer y Ser** (`https://alumnos-api.duckdns.org`). Es de cumplimiento obligatorio para todos los agentes y operadores que trabajen sobre el repositorio o el VPS.
 
@@ -56,9 +56,12 @@ Cada corrida produce un archivo cifrado `cys-vps-backup-YYYYMMDD-HHMMSS.tar.zst.
   - `daily/`: copia diaria, retención **30 días**.
   - `monthly/`: copia adicional generada automáticamente el día `01` de cada mes, retención **365 días** (12 meses).
 
-- **Notificaciones diarias por email (`[OK]` / `[ERROR]`):**
+- **Notificaciones diarias por email (`[OK]` / `[OK - AVISO]` / `[ERROR]`):**
   - Al finalizar cada corrida (con éxito o ante cualquier fallo capturado por `trap ERR`), `/usr/local/sbin/cys-vps-backup-notify.py` envía un correo vía SMTP StartTLS usando las credenciales de `/etc/cys-backup-notify.env` (`0600`).
-  - Incluye fecha, archivo generado, tamaño cifrado, resultado de `PRAGMA integrity_check` y estado de subida a Google Drive (o línea/código de error y comando de diagnóstico si falló).
+  - Incluye fecha, archivo generado, tamaño cifrado, resultado de `PRAGMA integrity_check`, estado de subida a Google Drive (o línea/código de error y comando de diagnóstico si falló) y un bloque conciso **Salud del VPS**:
+    - **Disco (`/`):** espacio usado, total, porcentaje, espacio libre y variación en MB respecto al día anterior (persistida en `/root/pb/automated_backups/.vps-health-state` con permisos `0600`).
+    - **Memoria:** uso actual del `/swapfile` (indicador diferido de presión de RAM) y conteo de procesos terminados por OOM killer en las últimas 24 h (`journalctl -k`).
+  - **Umbrales de aviso automático:** si la corrida terminó bien pero el disco supera o iguala `80%` (`DISK_WARN_PCT`), el crecimiento diario supera o iguala `+250 MB` (`DISK_DELTA_WARN_MB`), o hubo al menos `1` OOM kill en las últimas 24 h, el asunto cambia a `[OK - AVISO]` y se agrega una línea `Avisos:` detallando el motivo.
 
 ## Línea base operativa del VPS
 
