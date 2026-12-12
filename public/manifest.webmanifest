@@ -1,0 +1,87 @@
+{
+  "id": "/app",
+  "name": "Crecer y Ser — Gestión Escolar",
+  "short_name": "Crecer y Ser",
+  "description": "Sistema institucional de gestión escolar del Colegio Crecer y Ser (A-1134).",
+  "lang": "es-AR",
+  "dir": "ltr",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Alumnos",
+      "short_name": "Alumnos",
+      "description": "Directorio y gestión de alumnos",
+      "url": "/app/alumnos",
+      "icons": [
+        {
+          "src": "/favicon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bimestres",
+      "short_name": "Bimestres",
+      "description": "Seguimiento y revisión de boletines",
+      "url": "/app/boletines/calificaciones",
+      "icons": [
+        {
+          "src": "/favicon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Informes",
+      "short_name": "Informes",
+      "description": "Tablero y revisión de informes de maestras",
+      "url": "/app/informes",
+      "icons": [
+        {
+          "src": "/favicon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Descargas masivas",
+      "short_name": "Descargas",
+      "description": "Paquetes completos por hito y curso",
+      "url": "/app/descargas",
+      "icons": [
+        {
+          "src": "/favicon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

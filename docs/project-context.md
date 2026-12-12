@@ -1,5 +1,12 @@
 # Contexto actual de Crecer y Ser
 
+## Aplicación web instalable (PWA de escritorio sin caché agresivo) — 11 de diciembre de 2026
+
+Para habilitar una experiencia de aplicación de escritorio independiente (ícono propio, ventana `standalone` sin barra de navegación y accesos directos desde la barra de tareas) sin introducir dependencias nuevas ni interferir con los despliegues automáticos en Vercel ni con la conexión dinámica/Realtime hacia PocketBase:
+- **Web App Manifest e ícono adaptable (`public/manifest.webmanifest`, `public/pwa-maskable-512x512.png`, `index.html`)**: configura `id: "/app"`, `start_url: "/app"`, `scope: "/"`, `display: "standalone"`, `theme_color: "#1e3a8a"` (marino institucional) y `background_color: "#ffffff"`, reutilizando `favicon-192x192.png` y `favicon.png` (`512×512`) como `purpose: "any"` junto a `pwa-maskable-512x512.png` (`purpose: "maskable"`). Incorpora `shortcuts` a **Alumnos** (`/app/alumnos`), **Bimestres** (`/app/boletines/calificaciones`), **Informes** (`/app/informes`) y **Descargas masivas** (`/app/descargas`), además de los meta tags standalone en `index.html`.
+- **Service Worker minimalista sin caché de red (`public/sw.js`, `src/core/registerServiceWorker.ts`, `src/main.tsx`)**: se registra exclusivamente en producción (`import.meta.env.PROD`) con `updateViaCache: 'none'` y verificación periódica al recuperar visibilidad (`visibilitychange`). Implementa solo ciclo de vida (`install` con `skipWaiting()` y `activate` con limpieza preventiva de `caches` + `clients.claim()`), sin `fetch` handler ni precaching de bundles o llamadas a PocketBase (auth, Realtime SSE y generación PDF permanecen 100% directos a red).
+- **Cabeceras anti-caché en Vercel (`vercel.json`)**: fija `Cache-Control: no-cache, no-store, must-revalidate` para `/sw.js` y `Cache-Control: public, max-age=0, must-revalidate` con `Content-Type: application/manifest+json; charset=utf-8` para `/manifest.webmanifest`.
+
 ## Descargas masivas centralizadas, exportación directa a carpeta y optimización del worker PDF — 6 de diciembre de 2026
 
 Para agilizar el envío secuencial y atómico por alumno a través de Acadeu (sin API) manteniendo intactas las descargas individuales (`Descargar PDF`) y por módulo (`Generar PDFs del curso` dentro de `Bimestres` e `Informes`), se incorporó la sección independiente **`Descargas masivas`** (`/app/descargas`) y se mejoró la infraestructura compartida de exportación PDF:
