@@ -170,7 +170,8 @@
 .tablaAnual th { font-size: 14pt; background: var(--documento-celeste); text-align: center; }
 .tablaAnual td { font-size: 11pt; text-align: center; white-space: pre-wrap; }
 .valorAnual { min-height: 6mm; }
-.sintesisAnual { height: 43mm; padding: 2mm; text-align: left; line-height: 1.45; }
+.sintesisAnual { height: 43mm; padding: 3mm 6mm; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
+.sintesisAnualValor { font-size: 23pt; letter-spacing: 0.05em; text-transform: uppercase; }
 .firmaAnual { width: 62%; align-self: center; margin-top: 3mm; border: var(--documento-borde-evaluacion) solid var(--documento-azul); }
 .firmaAnual > div { height: 35mm; }
 .firmaAnual p { margin: 0; padding: 2mm; text-align: center; background: var(--documento-celeste); border-top: var(--documento-borde-evaluacion) solid var(--documento-azul); font-size: 13pt; }

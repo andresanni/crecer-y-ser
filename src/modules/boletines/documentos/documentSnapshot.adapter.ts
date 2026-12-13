@@ -127,7 +127,7 @@ export function adaptarInstantaneaDocumental(snapshot: DocumentSnapshot, institu
       bloqueos.push('Falta una Síntesis Conceptual válida en el 4.° bimestre.');
       return sinDato;
     }
-    return { estado: 'confirmado', texto: rawScale.etiqueta };
+    return { estado: 'confirmado', texto: rawScale.etiqueta.trim().toLocaleUpperCase('es-AR') };
   };
   const resolverPromovidoA = (): ValorDocumental => {
     if (data.bimestreCorte < 4) return futuro;

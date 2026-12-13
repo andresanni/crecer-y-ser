@@ -7,7 +7,7 @@ function CampoAnual({ titulo, valor, extenso = false }: { titulo: string; valor:
     || valor.estado === 'sinDato'
     || (valor.estado === 'confirmado' && (!valor.texto || !valor.texto.trim() || valor.texto.trim() === '---'));
   const className = extenso
-    ? `${styles.sintesisAnual} ${esGuiones ? styles.observacionesVacias : ''}`
+    ? `${styles.sintesisAnual} ${esGuiones ? styles.observacionesVacias : styles.sintesisAnualValor}`
     : styles.valorAnual;
   return <table className={styles.tablaAnual} aria-label={titulo}>
     <thead><tr><th scope="col">{titulo}</th></tr></thead>
