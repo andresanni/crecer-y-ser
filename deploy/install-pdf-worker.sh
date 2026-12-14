@@ -1,8 +1,10 @@
 set -eu
 stage="${1:?}"
 release="${2:?}"
+keep_releases="${CYS_PDF_KEEP_RELEASES:-2}"
 case "$stage" in /root/cys-pdf-*) ;; *) exit 2 ;; esac
 case "$release" in *[!0-9-]*|'') exit 2 ;; esac
+case "$keep_releases" in *[!0-9]*|''|0|1) keep_releases=2 ;; esac
 test -f "$stage/worker.tar.gz"
 if ! test -x /opt/cys-node/bin/node; then
   version="$(curl -fsS https://nodejs.org/dist/index.json | python3 -c 'import json,sys; print(next(x["version"] for x in json.load(sys.stdin) if x["version"].startswith("v24.") and x["lts"]))')"
@@ -29,7 +31,11 @@ if ! test -f /etc/cys-pdf.env; then
 fi
 chmod 0600 /etc/cys-pdf.env
 install -m 0644 "$stage/pdf-worker.service" /etc/systemd/system/cys-pdf.service
-if test -L /opt/cys-pdf/current; then readlink /opt/cys-pdf/current > "$stage/previous-release"; fi
+previous_target=""
+if test -L /opt/cys-pdf/current; then
+  previous_target="$(readlink -f /opt/cys-pdf/current || true)"
+  printf '%s\n' "$previous_target" > "$stage/previous-release"
+fi
 ln -sfn "$target" /opt/cys-pdf/current
 systemctl daemon-reload
 systemctl enable cys-pdf
@@ -39,5 +45,26 @@ until curl -fsS http://127.0.0.1:8093/health; do
   attempt=$((attempt + 1))
   test "$attempt" -lt 20 || exit 1
   sleep 1
+done
+active_target="$(readlink -f /opt/cys-pdf/current)"
+rm -f "$stage/worker.tar.gz"
+kept=0
+find /opt/cys-pdf/releases -mindepth 1 -maxdepth 1 -type d -printf '%T@\t%p\n' | sort -nr | cut -f2- | while IFS= read -r release_dir; do
+  if [ "$release_dir" = "$active_target" ] || { [ -n "$previous_target" ] && [ "$release_dir" = "$previous_target" ]; }; then
+    kept=$((kept + 1))
+    continue
+  fi
+  if [ "$kept" -lt "$keep_releases" ]; then
+    kept=$((kept + 1))
+    continue
+  fi
+  case "$release_dir" in
+    /opt/cys-pdf/releases/*) rm -rf "$release_dir" ;;
+  esac
+done
+for stale_stage in /root/cys-pdf-*; do
+  if [ -d "$stale_stage" ] && [ "$stale_stage" != "$stage" ]; then
+    rm -rf "$stale_stage"
+  fi
 done
 node --version

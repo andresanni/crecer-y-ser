@@ -120,6 +120,14 @@ El servicio `cys-pdf` escucha localmente en `127.0.0.1:8093`, ejecuta Chromium c
 
 Sus endpoints internos y health check no se exponen al exterior. `deploy/test-production-worker.mjs` prueba el middleware desplegado con datos y backend sintéticos sin mutar PocketBase productivo. El historial detallado y rollback están en `docs/gradebook-pdf-emission.md`.
 
+### Retención de releases y limpieza de staging del worker PDF
+
+Cada despliegue de `deploy/publish-pdf-worker.ps1` instala `node_modules` completos (`npm ci --include=dev`, necesario por `playwright-core`, `pdf-lib` y `fflate`) más `dist-render` en `/opt/cys-pdf/releases/<releaseId>` (~343 MB por release). Para evitar crecimiento acumulativo del disco en producción y falsas alertas de crecimiento diario:
+
+- **Política de retención (`CYS_PDF_KEEP_RELEASES=2`):** una vez que la nueva release responde `200` en `http://127.0.0.1:8093/health`, `deploy/install-pdf-worker.sh` elimina `$stage/worker.tar.gz`, poda automáticamente las releases obsoletas de `/opt/cys-pdf/releases/` conservando siempre la release activa (`/opt/cys-pdf/current`) y la release previa inmediata para rollback rápido (mínimo 2 releases, ~686 MB constantes en disco), y remueve cualquier carpeta `/root/cys-pdf-*` residual de despliegues anteriores.
+- **Limpieza post-verificación:** `deploy/publish-pdf-worker.ps1` elimina `/tmp/cys-worker-test.mjs` al finalizar la prueba sintética (mediante `trap EXIT`), borra el directorio de staging remoto `/root/cys-pdf-<releaseId>` únicamente después de superar la prueba de impresión y la recarga exitosa de Caddy, y limpia el archivo temporal local en Windows en su bloque `finally`. Si una publicación falla antes de completar la validación, el staging remoto y la release anterior permanecen intactos para diagnóstico o rollback.
+- **Rollback rápido del worker:** re-apuntar `/opt/cys-pdf/current` a la release previa conservada en `/opt/cys-pdf/releases/` y ejecutar `systemctl restart cys-pdf` (y restaurar `/etc/caddy/Caddyfile` desde el staging fallido o el último backup diario si cambió el proxy).
+
 ## Limpieza de Almacenamiento de PDFs en el VPS de Producción
 
 Para sanear el disco del VPS tras la transición a la arquitectura stateless en memoria, se provee el script de mantenimiento `deploy/cleanup-vps-pdf-storage.ps1`:

@@ -1,6 +1,6 @@
 # Política canónica de respaldos y crisis del VPS
 
-Actualizado: 12 de diciembre de 2026.
+Actualizado: 14 de diciembre de 2026.
 
 Este documento define la política oficial de copias de seguridad automatizadas, custodia de claves y recuperación ante desastres (DR) para el servidor de producción de **Crecer y Ser** (`https://alumnos-api.duckdns.org`). Es de cumplimiento obligatorio para todos los agentes y operadores que trabajen sobre el repositorio o el VPS.
 
@@ -66,6 +66,8 @@ Cada corrida produce un archivo cifrado `cys-vps-backup-YYYYMMDD-HHMMSS.tar.zst.
 ## Línea base operativa del VPS
 
 - **Swap de seguridad:** `/swapfile` de **2 GB** (`0600`, persistido en `/etc/fstab`) con `vm.swappiness=10` en `/etc/sysctl.d/99-cys-swap.conf`, evitando terminaciones OOM ante picos de memoria del worker `cys-pdf` (Chromium).
+- **Retención de releases del worker PDF:** `/opt/cys-pdf/releases/` conserva automáticamente `2` releases (`CYS_PDF_KEEP_RELEASES=2`: activa + previa inmediata para rollback, ~686 MB estables) y limpia los directorios de staging `/root/cys-pdf-*` y `/tmp/cys-worker-test.mjs` al concluir cada despliegue exitoso (`deploy/install-pdf-worker.sh` y `deploy/publish-pdf-worker.ps1`), evitando que las publicaciones disparen avisos recurrentes de crecimiento diario de disco (`>= 250 MB`).
+- **Mantenimiento de `logs.db`:** PocketBase purga registros HTTP vencidos según `logs.maxDays` (`5` días), pero SQLite conserva páginas libres hasta ejecutar compactación manual (`sqlite3 /root/pb/pb_data/logs.db "PRAGMA busy_timeout=15000; VACUUM; PRAGMA wal_checkpoint(TRUNCATE);"`). Si `logs.db` crece de forma sostenida sin respaldo en cantidad de filas, se puede compactar en caliente tras confirmar un backup reciente.
 - **Acceso SSH:** alias local `crecer-vps` en `~/.ssh/config` (puerto `22022`, clave dedicada `ed25519`).
 
 ## Operación habitual y verificaciones

@@ -26,11 +26,14 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Falló la transferencia de configuración." }
   & ssh @sshArgs $target "sed -i 's/\r$//' '$stage/install-pdf-worker.sh' && bash '$stage/install-pdf-worker.sh' '$stage' '$releaseId'"
   if ($LASTEXITCODE -ne 0) { throw "El generador no superó el arranque." }
-  & ssh @sshArgs $target "install -m 0644 '$stage/test-production-worker.mjs' /tmp/cys-worker-test.mjs && runuser -u cys-pdf -- env PLAYWRIGHT_BROWSERS_PATH=/opt/cys-pdf/browsers HOME=/var/lib/cys-pdf /opt/cys-node/bin/node /tmp/cys-worker-test.mjs"
+  & ssh @sshArgs $target "trap 'rm -f /tmp/cys-worker-test.mjs' EXIT; install -m 0644 '$stage/test-production-worker.mjs' /tmp/cys-worker-test.mjs && runuser -u cys-pdf -- env PLAYWRIGHT_BROWSERS_PATH=/opt/cys-pdf/browsers HOME=/var/lib/cys-pdf /opt/cys-node/bin/node /tmp/cys-worker-test.mjs"
   if ($LASTEXITCODE -ne 0) { throw "El generador no superó la verificación de impresión." }
   & ssh @sshArgs $target "caddy validate --config '$stage/Caddyfile' --adapter caddyfile && cp -a /etc/caddy/Caddyfile '$stage/Caddyfile.previous' && install -m 0644 '$stage/Caddyfile' /etc/caddy/Caddyfile && systemctl reload caddy"
   if ($LASTEXITCODE -ne 0) { throw "No se pudo actualizar el proxy." }
+  & ssh @sshArgs $target "rm -rf '$stage'"
+  if ($LASTEXITCODE -ne 0) { throw "No se pudo limpiar el staging remoto." }
   Write-Output "Generador publicado: /opt/cys-pdf/releases/$releaseId"
 } finally {
+  if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive -Force }
   Pop-Location
 }
