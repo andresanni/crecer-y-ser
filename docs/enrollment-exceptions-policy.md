@@ -99,6 +99,9 @@ Al consultar `preparacionDocumental` o generar la instantánea PDF (`buildDocume
 
 Estos faltantes **no bloquean** la carga docente ni el visado académico; bloquean únicamente la emisión del PDF individual del alumno (con acceso directo `Completar evaluaciones y pases` desde `DocumentReadinessAlert`).
 
+### Excepción temporal del ciclo lectivo 2026 (limpiar al cierre del ciclo)
+Para un caso puntual de 2.º grado en 2026 con Alta Tardía sin escolarización previa durante el 1.º bimestre (sin colegio anterior ni fechas de ingreso/egreso previas), `pb_hooks/lib/teacherAccess.js` declara `TEMP_2026_NO_PRIOR_SCHOOL_EXEMPT_ENROLLMENT_IDS` con el `inscripcionId` `6ct1wzjb1lw0zwl`. Esta lista exime únicamente los 3 campos de procedencia (`escuela_inicial`, `fecha_ingreso_inicial`, `fecha_egreso_inicial`), conservando intacto el requisito de `cambios_escuela` y el renderizado `---` en Página 14. **Acción de limpieza:** eliminar `TEMP_2026_NO_PRIOR_SCHOOL_EXEMPT_ENROLLMENT_IDS` y esta nota al finalizar el ciclo lectivo 2026.
+
 ---
 
 ## 6. Pendiente por definir — Bajas Tempranas (B.T.) en Boletines PDF

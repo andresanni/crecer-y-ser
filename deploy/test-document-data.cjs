@@ -7,6 +7,7 @@ const context = vm.createContext({ module: { exports: {} } });
 vm.runInContext(readFileSync('pb_hooks/lib/teacherAccess.js', 'utf8'), context);
 const validate = vm.runInContext('documentDataIssues', context);
 const record = data => ({
+  getId: () => data.id || '',
   getString: key => data[key] || '',
   getInt: key => data[key] !== undefined ? data[key] : (key === 'bimestre_desde' ? 1 : key === 'bimestre_hasta' ? 4 : 0),
   getBool: key => Boolean(data[key]),
@@ -129,4 +130,30 @@ test('Cursadas parciales y Altas Tardías exigen datos de procedencia y pases', 
     bimestre_hasta: 2,
     cambios_escuela: JSON.stringify([{ fecha: '2026-06-30', causa: 'Mudanza', escuelaDestino: 'Colegio San Martín' }]),
   }).length, 0);
+});
+
+test('Excepción temporal ciclo 2026 sin escuela previa omite solo los tres campos de procedencia', () => {
+  const validTransfers = JSON.stringify([{ fecha: '2026-06-08', causa: 'Motivos Particulares', escuelaDestino: 'Crecer y Ser A- 1134' }]);
+  assert.equal(issues({
+    id: '6ct1wzjb1lw0zwl',
+    es_alta_tardia: true,
+    bimestre_desde: 2,
+    cambios_escuela: validTransfers,
+  }).length, 0);
+
+  const missingTransfer = issues({
+    id: '6ct1wzjb1lw0zwl',
+    es_alta_tardia: true,
+    bimestre_desde: 2,
+  });
+  assert.equal(missingTransfer.length, 1);
+  assert.equal(missingTransfer[0].campo, 'administrativo.cambiosEscuela');
+
+  const regularLateEntry = issues({
+    id: 'otro_id_2026',
+    es_alta_tardia: true,
+    bimestre_desde: 2,
+    cambios_escuela: validTransfers,
+  });
+  assert.equal(regularLateEntry.length, 3);
 });

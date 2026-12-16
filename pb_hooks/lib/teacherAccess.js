@@ -2087,6 +2087,8 @@ function documentPreparation(dao, enrollment, period, student) {
   return { completa: issues.length === 0, alumnoId: student.getId(), faltantes: issues }
 }
 
+var TEMP_2026_NO_PRIOR_SCHOOL_EXEMPT_ENROLLMENT_IDS = ["6ct1wzjb1lw0zwl"]
+
 function documentDataIssues(student, guardian, enrollment, cutoff) {
   var issues = []
   var hasText = (value) => typeof value === "string" && value.trim() !== "" && !/^-+$/.test(value.trim())
@@ -2112,24 +2114,28 @@ function documentDataIssues(student, guardian, enrollment, cutoff) {
   var desde = (enrollment.getInt ? enrollment.getInt("bimestre_desde") : 1) || 1
   var isLateEntry = Boolean(enrollment.getBool ? enrollment.getBool("es_alta_tardia") : false) || desde > 1
   if (isLateEntry) {
-    required(
-      enrollment.getString("escuela_inicial"),
-      "administrativo.escuelaInicial",
-      "Completar la escuela en la que inició el año (Página 14) en 4. Evaluaciones.",
-      "cursada"
-    )
-    required(
-      enrollment.getString("fecha_ingreso_inicial"),
-      "administrativo.fechaIngresoInicial",
-      "Completar la fecha de ingreso en la escuela anterior (Página 14) en 4. Evaluaciones.",
-      "cursada"
-    )
-    required(
-      enrollment.getString("fecha_egreso_inicial"),
-      "administrativo.fechaEgresoInicial",
-      "Completar la fecha de egreso de la escuela anterior (Página 14) en 4. Evaluaciones.",
-      "cursada"
-    )
+    var enrollmentId = enrollment.getId ? enrollment.getId() : ""
+    var isExemptFromPriorSchoolFor2026 = TEMP_2026_NO_PRIOR_SCHOOL_EXEMPT_ENROLLMENT_IDS.indexOf(enrollmentId) !== -1
+    if (!isExemptFromPriorSchoolFor2026) {
+      required(
+        enrollment.getString("escuela_inicial"),
+        "administrativo.escuelaInicial",
+        "Completar la escuela en la que inició el año (Página 14) en 4. Evaluaciones.",
+        "cursada"
+      )
+      required(
+        enrollment.getString("fecha_ingreso_inicial"),
+        "administrativo.fechaIngresoInicial",
+        "Completar la fecha de ingreso en la escuela anterior (Página 14) en 4. Evaluaciones.",
+        "cursada"
+      )
+      required(
+        enrollment.getString("fecha_egreso_inicial"),
+        "administrativo.fechaEgresoInicial",
+        "Completar la fecha de egreso de la escuela anterior (Página 14) en 4. Evaluaciones.",
+        "cursada"
+      )
+    }
     var lateTransfers = transferRecords(enrollment)
     var validEntryTransfer = lateTransfers.some(
       (item) => hasText(item.fecha) && hasText(item.causa) && hasText(item.escuelaDestino)
