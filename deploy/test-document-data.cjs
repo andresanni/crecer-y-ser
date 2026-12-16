@@ -17,9 +17,8 @@ const guardian = { apellidos: 'Prueba', nombres: 'Tutor' };
 const enrollment = { posee_apoyos: 'NO', cuales_apoyos: '', promociono_con_acompanamiento: '-' };
 const issues = (changes = {}, cutoff = 1, identity = student, tutor = guardian) => validate(record(identity), tutor, record({ ...enrollment, ...changes }), cutoff);
 
-test('NO permite emitir sin detalle y sin promoción antes de cuarto', () => {
-  for (const cutoff of [1, 2, 3]) assert.equal(issues({}, cutoff).length, 0);
-  assert.equal(issues({ promociono_con_acompanamiento: 'NO' }, 4).length, 0);
+test('NO permite emitir sin detalle en todos los cortes', () => {
+  for (const cutoff of [1, 2, 3, 4]) assert.equal(issues({}, cutoff).length, 0);
   assert.equal(issues({ cuales_apoyos: 'Detalle residual' }).length, 0);
 });
 
@@ -36,14 +35,12 @@ test('Apoyos sin especificar bloquean todos los cortes; SI requiere detalle real
   assert.equal(issues({ posee_apoyos: 'SI', cuales_apoyos: 'Apoyo sintético' }).length, 0);
 });
 
-test('Promoción con acompañamiento es obligatoria sólo en cuarto', () => {
-  for (const value of ['', '-', ' ', 'OTRO']) {
-    const result = issues({ promociono_con_acompanamiento: value }, 4);
-    assert.equal(result.length, 1);
-    assert.equal(result[0].campo, 'apoyos.promocionoConAcompanamiento');
-    assert.equal(result[0].bimestre, 4);
+test('Promoción con acompañamiento ya no es exigible en ningún corte', () => {
+  for (const value of ['', '-', ' ', 'OTRO', 'NO', 'SI']) {
+    for (const cutoff of [1, 2, 3, 4]) {
+      assert.equal(issues({ promociono_con_acompanamiento: value }, cutoff).length, 0);
+    }
   }
-  assert.equal(issues({ promociono_con_acompanamiento: 'SI' }, 4).length, 0);
 });
 
 test('Cada identidad impresa es obligatoria y los faltantes se acumulan sin exponer valores', () => {
@@ -58,7 +55,7 @@ test('Cada identidad impresa es obligatoria y los faltantes se acumulan sin expo
   for (const field of ['apellidos', 'nombres']) {
     assert.equal(issues({}, 1, student, { ...guardian, [field]: '' })[0].campo, `responsable.${field}`);
   }
-  assert.equal(issues({ posee_apoyos: '-' }, 4, {}, {}).length, 7);
+  assert.equal(issues({ posee_apoyos: '-' }, 4, {}, {}).length, 6);
 });
 
 test('La instantánea rechaza faltantes antes de devolver una huella o leer notas', () => {
